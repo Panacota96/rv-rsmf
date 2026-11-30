@@ -269,10 +269,55 @@ fn call_continues(line: &str) -> bool {
     line.matches('(').count() > line.matches(')').count()
 }
 
+/// The source without whitespace, to compare a call written over several lines with a skip entry.
+fn squash(src: &str) -> String {
+    src.chars().filter(|c| !c.is_whitespace()).collect()
+}
+
+/// The label argument of `radio_value(&mut v, x, label)` / `selectable_value(&mut v, x, label)`: the last
+/// argument of the call (which may go on over several lines, `span`).
+fn value_label_arg(span: &str) -> Option<String> {
+    let start = ["radio_value(", "selectable_value("]
+        .iter()
+        .find_map(|p| span.find(p).map(|i| i + p.len()))?;
+    let (mut depth, mut in_str, mut prev) = (0i32, false, ' ');
+    let (mut args, mut cur) = (Vec::<String>::new(), String::new());
+    for ch in span[start..].chars() {
+        if in_str {
+            in_str = !(ch == '"' && prev != '\\');
+            cur.push(ch);
+        } else {
+            match ch {
+                '"' => {
+                    in_str = true;
+                    cur.push(ch);
+                }
+                '(' | '[' | '{' => {
+                    depth += 1;
+                    cur.push(ch);
+                }
+                ')' | ']' | '}' if depth == 0 => {
+                    args.push(cur.trim().to_string());
+                    return args.into_iter().rfind(|a| !a.is_empty());
+                }
+                ')' | ']' | '}' => {
+                    depth -= 1;
+                    cur.push(ch);
+                }
+                ',' if depth == 0 => args.push(std::mem::take(&mut cur).trim().to_string()),
+                c => cur.push(c),
+            }
+        }
+        prev = ch;
+    }
+    None
+}
+
 /// Every button, tick box and radio button drawn by the GUI, resolved to its label: first from the control's own
 /// line (a literal passed straight to it, a `tr("…")` key, a key built with `format!`, a label variable, the label
 /// of an unlabelled tick box, another literal), then from the next lines (up to where the parentheses balance)
-/// only when the call is not closed on this one. A control whose label cannot be resolved fails the test, so a
+/// only when the call is not closed on this one. For `radio_value` and `selectable_value` the label is the last
+/// argument of the call. A control whose label cannot be resolved fails the test, so a
 /// new control always has to be documented (or listed in UNTRANSLATED_LABELS).
 fn gui_controls() -> Vec<Label> {
     let app = read("src/gui/src/app.rs");
@@ -297,9 +342,6 @@ fn gui_controls() -> Vec<Label> {
         if l.trim_start().starts_with("//") || !CONTROLS.iter().any(|c| lower.contains(c)) {
             continue;
         }
-        if UNTRANSLATED_LABELS.iter().any(|u| l.contains(u)) {
-            continue;
-        }
         // A call that goes on over the next lines (`egui::Button::new(` / `RichText::new(tr("k"))`): its label is
         // in the lines up to where the parentheses balance (at most 6).
         let mut next = String::new();
@@ -312,6 +354,31 @@ fn gui_controls() -> Vec<Label> {
             span.push_str(more);
             next.push(' ');
             next.push_str(more);
+        }
+        if UNTRANSLATED_LABELS
+            .iter()
+            .any(|u| squash(&span).contains(&squash(u)))
+        {
+            continue;
+        }
+        if lower.contains("radio_value(") || lower.contains("selectable_value(") {
+            // The label is the last argument: a literal, a `tr("…")` key or a label variable.
+            let arg = value_label_arg(&span).unwrap_or_default();
+            let label = if let Some(lit) = arg.strip_prefix('"').and_then(|a| a.strip_suffix('"')) {
+                Label::Literal(lit.trim().to_string())
+            } else if let Some(k) = tr_keys(&arg).into_iter().next().or_else(|| var_key(&arg)) {
+                Label::Key(k)
+            } else {
+                panic!(
+                    "app.rs:{}: cannot resolve the label `{}` of the GUI control `{}`: label it with tr(\"key\") \
+                     or list the exact call in UNTRANSLATED_LABELS",
+                    i + 1,
+                    arg,
+                    l.trim()
+                );
+            };
+            controls.push(label);
+            continue;
         }
         let built = format_keys(l);
         if !built.is_empty() {
@@ -450,6 +517,30 @@ fn quick_guide_describes_every_gui_button_and_tick_box() {
             );
         }
     }
+}
+
+#[test]
+fn value_controls_take_their_last_argument_as_label() {
+    assert_eq!(
+        value_label_arg(r#"ui.selectable_value(&mut f.kind, Some(k.clone()), tr("any"));"#)
+            .as_deref(),
+        Some(r#"tr("any")"#)
+    );
+    assert_eq!(
+        value_label_arg(r#"ui.radio_value(&mut v, Mode::A, "UTC" ) "#).as_deref(),
+        Some(r#""UTC""#)
+    );
+    assert_eq!(
+        value_label_arg(
+            "ui.selectable_value( &mut s, Some(x), format!(\"\\u{2265} {}\", c(k)), );"
+        )
+        .as_deref(),
+        Some("format!(\"\\u{2265} {}\", c(k))")
+    );
+    assert!(
+        squash("ui.selectable_value(\n  &mut s,\n  Some(x),")
+            .contains(&squash("ui.selectable_value(&mut s, Some(x),"))
+    );
 }
 
 #[test]
