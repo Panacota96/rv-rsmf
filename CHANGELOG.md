@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Entries are generated from
 [Conventional Commits](https://www.conventionalcommits.org/) by release-please and reviewed by a human.
 
+## [0.4.3](https://github.com/Panacota96/rv-rsmf/compare/v0.4.2...v0.4.3) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** bump serde_json to 1.0.157 for RUSTSEC-2026-0649/0650 (R-036) ([#34](https://github.com/Panacota96/rv-rsmf/issues/34)) ([1e40ce9](https://github.com/Panacota96/rv-rsmf/commit/1e40ce9ff957e52ca020c15b648ffb2b38ca951f))
+* **deps:** bump yanked pin-project-lite 0.2.17 to 0.2.19 (R-034) ([#32](https://github.com/Panacota96/rv-rsmf/issues/32)) ([2d6bdd8](https://github.com/Panacota96/rv-rsmf/commit/2d6bdd8592b3743a00597e4c1279e615fa76effc))
+
 ## [0.4.2](https://github.com/Panacota96/rv-rsmf/compare/v0.4.1...v0.4.2) (2026-11-25)
 
 
