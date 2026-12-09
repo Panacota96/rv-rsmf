@@ -3,7 +3,7 @@
 Everything RV RSMF does is written to the run's log folder (`<OUT>/logs/<RUN-ID>/`, or
 `<CASE>/runs/rv-rsmf/<RUN-ID>/logs/` in a case folder). The folder is designed so that a second examiner, months
 later, can check **what was done, to which files, with which options and tool version, by whom**, which RSMF files
-came out of it, and that the record was not altered.
+came out of it, and whether the record was changed in a way its chain and anchors detect.
 
 | File | Content |
 | --- | --- |
@@ -68,7 +68,7 @@ its last entry by the case log.
 
 ### Recorded outputs: the files the log vouches for
 
-The chain proves that the *digests* recorded in the log are unchanged, not that the files they describe still
+The chain detects an edited, deleted or reordered *digest* entry in the log; it does not show that the files the digests describe still
 have them. `verify-log` (and `verify-case`, for every run) therefore re-hashes every output file the log records
 and compares it with every digest recorded for it ([src/core/src/outputs.rs](../src/core/src/outputs.rs), shared
 byte-identical by every Rakvor tool):

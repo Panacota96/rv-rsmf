@@ -65,7 +65,7 @@ gardé en mémoire, puis écrit dans le journal d'audit de l'exécution comme un
 | **Parcourir…** à côté de **Dossier de sortie** | Choisit où sont écrits `logs/`, `reports/` et `rsmf/` (par défaut `rakvor-out`). | Rien avant l'exécution : le dossier utilisé est consigné dans `environment.json` |
 | **Expert** et **Référence du dossier** (champs de texte) | Le nom de l'expert (par défaut votre utilisateur Windows) et une référence d'affaire facultative. | Rien avant l'exécution : l'expert est écrit dans chaque entrée d'audit et chaque rapport, la référence sur les rapports |
 | **Fiche de possession** | Le modèle de la fiche de traçabilité : Colombie (Fiscalía) ou France (scellés) ; une copie en anglais est toujours ajoutée. | `ui_jurisdiction_changed` |
-| **Horodatage qualifié** (case et adresse) | Coché par défaut. Demande à l'autorité RFC 3161 de cette adresse d'horodater le journal d'audit. | `ui_timestamp_changed` |
+| **Horodatage de confiance** (case et adresse) | Coché par défaut. Demande à l'autorité RFC 3161 de cette adresse d'horodater le journal d'audit. | `ui_timestamp_changed` |
 | **Parcourir…** à côté de **Certificat de signature (.p12/.pfx)** | Choisit votre certificat. Chaque rapport PDF est alors signé avec lui. Saisissez le **Mot de passe du certificat** dans le champ en dessous. Le mot de passe est gardé en mémoire uniquement et n'est jamais journalisé. | `ui_signing_certificate_changed` (le chemin seulement) |
 | **Lancer l'analyse** | Démarre l'exécution avec les réglages affichés. Si aucun aperçu n'a été fait avec les réglages actuels, elle lit d'abord les exports comme **Aperçu** ; elle refuse de démarrer tant qu'une décision manque. | `ui_start_clicked` (après `ui_preview_run` quand elle a fait l'aperçu), puis toute l'exécution (voir [Où vont les sorties](#où-vont-les-sorties)) |
 | **Annuler** | S'arrête après le bloc, l'export ou le fichier en cours et écrit des rapports partiels. | `item_cancelled`, `run_cancelled` |
@@ -76,7 +76,7 @@ gardé en mémoire, puis écrit dans le journal d'audit de l'exécution comme un
 | **ID des éléments** (panneau de résultat) | Après une exécution dans un dossier de l'affaire, liste l'identifiant de chaque élément (E0001…) et son contrôle avec le registre. Lecture seule. | Rien |
 | **Avertissements** (panneau de résultat) | Liste les erreurs rencontrées pendant l'exécution. Lecture seule. | Rien ici : l'exécution journalise chaque erreur comme `item_error` |
 
-Malgré son libellé, cet horodatage n'est qualifié au sens d'eIDAS que si l'adresse est celle d'un prestataire de
+Cet horodatage n'est qualifié au sens d'eIDAS que si l'adresse est celle d'un prestataire de
 services de confiance qualifié (QTSP) inscrit sur une liste de confiance de l'UE ; l'adresse par défaut (DigiCert) ne
 l'est pas.
 
