@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Entries are generated from
 [Conventional Commits](https://www.conventionalcommits.org/) by release-please and reviewed by a human.
 
+## [0.4.4](https://github.com/Panacota96/rv-rsmf/compare/v0.4.3...v0.4.4) (2026-12-10)
+
+
+### Bug Fixes
+
+* **gui:** open links in the browser ([#36](https://github.com/Panacota96/rv-rsmf/issues/36)) ([20c54ff](https://github.com/Panacota96/rv-rsmf/commit/20c54ff3822965ee558d2892a159946f8b234995))
+
 ## [0.4.3](https://github.com/Panacota96/rv-rsmf/compare/v0.4.2...v0.4.3) (2026-12-08)
 
 
