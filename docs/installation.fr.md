@@ -234,8 +234,7 @@ Une exécution hors ligne avec l'horodatage activé se termine quand même : ell
 rapport de statistiques affiche un avertissement. Plus tard, sur une machine qui joint la TSA, lancez
 `rv-rsmf timestamp <dossier des journaux>` (il revérifie la chaîne, puis ajoute `timestamp_obtained`). Pour utiliser
 une TSA interne ou qualifiée, passez `--tsa-url`
-([admissibility.md](admissibility.md#53-eidas--regulation-eu-9102014-as-amended-by-eu-20241183), en anglais). Malgré
-le libellé de l'application, cet horodatage n'est qualifié au sens d'eIDAS que si l'adresse de la TSA est celle d'un
+([admissibility.md](admissibility.md#53-eidas--regulation-eu-9102014-as-amended-by-eu-20241183), en anglais). Cet horodatage n'est qualifié au sens d'eIDAS que si l'adresse de la TSA est celle d'un
 prestataire de services de confiance qualifié (QTSP) inscrit sur une liste de confiance de l'UE ; l'adresse par défaut
 (DigiCert) ne l'est pas. Le système d'exploitation n'impose pas cette restriction ; sur un poste connecté, une règle
 sortante du Pare-feu Windows pour `rv-rsmf.exe` / `rv-rsmf-gui.exe` n'autorisant que l'hôte de la TSA l'impose.
