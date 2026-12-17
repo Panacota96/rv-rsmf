@@ -80,6 +80,85 @@ The **Interface language** selector (top right) changes every label at once and 
 `ui_interface_language_changed`. When RV Hub opens the app on a case folder, the log starts with
 `ui_case_dir_from_launcher`.
 
+## In-app help
+
+Click **How to use** in the top bar to see the workflow and field reference. Click **Close** or press Escape to return to the window. **Open the guide** opens the installed guide when it is available.
+
+<!-- help:begin (generated from i18n help data: do not edit by hand) -->
+
+### Review and convert chat exports
+
+RV RSMF reads chat exports and converts conversations to RSMF 2.0 for Relativity. It reports how the exports were interpreted, what was written and any issues detected. The results cannot establish authenticity, completeness, or whether the messages accurately describe what happened.
+
+1. Add chat exports by file, folder or path, or select an existing case folder to work from its registry. Enable RV HashInv intake to register the selected files in the case before conversion.
+2. Set the chat export options and preview the selected inputs. Compare timestamps as written with their UTC values. Supply a time zone, date order or CSV mapping if the parser needs one, then preview again.
+3. Choose the hash algorithms, report settings and optional timestamping or PDF signing. Start the review and watch for warnings or partial results.
+4. Open the reports, logs and RSMF folder from the result area when available. Review failed exports and invalid RSMF files as well as successful conversions.
+
+| Field (as shown) | What it means | Required? | What to enter | Invalid when |
+| --- | --- | --- | --- | --- |
+| **Interface language** | Changes the language of the window and its help. Report language is set separately. | Optional (default: English) | Choose English, Español or Français. | - |
+| **Open release page** | Opens the release page in your browser when the startup check finds a newer version. | Button | Click the link when it appears. | - |
+| **1. Evidence** | The export files and folders to review. | Required | Add chat exports by file, folder or path, or select an existing case folder to work from its registry. Enable RV HashInv intake to register the selected files in the case before conversion. | An empty list disables the start button unless a case folder is set with intake off. In that case the registry supplies the inputs. |
+| **Add files…** | Adds one or more files to the input list. You can also drag files onto the window. | Button | On Windows, choose files in the file picker. | - |
+| **Add folder…** | Adds a folder to the input list. You can also drag a folder onto the window. | Button | On Windows, choose a folder in the folder picker. | - |
+| **…or type / paste a path and press Enter** | Lets you add a file or folder by path. Add at least one input unless you are using a case folder with RV HashInv intake off. | Optional (default: Blank) | Type or paste a file or folder path, then press Enter or click Add path. | - |
+| **Add path** | Adds the path in the text box to the input list. | Button | Enter a path and click the button, or press Enter. | - |
+| **x** | Removes the selected row from the input list. The file or folder stays on disk. | Button | Click x next to the path to remove. | - |
+| **Include subfolders** | Includes files in nested folders when scanning the input folders. | Optional (default: On) | Tick to include subfolders. Clear to scan only the files directly in each input folder. | - |
+| **Case folder** | Links the run to a case folder and sets the output location. With intake off, an empty input list uses the files registered in the case. | Optional (default: Blank unless supplied at launch) | Enter a folder path. To initialize a new case, provide a case ID. | - |
+| **Browse…** | Fills the case-folder field with a folder you select. | Button | On Windows, choose a folder in the folder picker. | - |
+| **Register the evidence with RV HashInv first** | Runs RV HashInv on the selected inputs before conversion to register them in the case. Appears when a case folder is set. | Optional (default: Off) | Tick to enable intake. Starting requires at least one input and a discoverable RV HashInv executable. | - |
+| **Source** | Selects how to recognize the chat export format. An explicit selection forces that parser for the run. | Optional (default: Detect automatically) | Choose one option. Detect automatically, WhatsApp (.txt / .zip), Telegram Desktop (JSON), Microsoft Teams (.msg), CSV (mobile forensic tool). | - |
+| **Device time zone** | Interprets local timestamps without a UTC offset. Required when the parser asks for a time zone. An unknown name is rejected and the previous setting is retained. | Optional (default: Blank) | Enter the device's IANA time zone, for example Europe/Paris or America/Bogota. | Unknown IANA name, or blank for WhatsApp, local Telegram dates without date_unixtime, or local CSV times without an offset or time zone. |
+| **Common zones** | Fills the device time zone from a list of common IANA names. | Optional (default: No selection) | Choose the time zone used by the source device. | - |
+| **Date order** | Sets how to read numeric dates. Choose an order when the parser flags ambiguous dates. | Optional (default: Detect from the file) | Choose one option. Detect from the file, Day / month / year, Month / day / year, Year / month / day. | Automatic detection cannot resolve ambiguous dates. |
+| **Custodian (device owner)** | Names the person to mark as custodian in the converted data. | Optional (default: Blank (no custodian specified)) | Type the participant's name or select it from the preview suggestions. | - |
+| **Participants found** | Fills the custodian field with a participant identified in the preview. Appears when the preview finds participants. | Optional (default: No selection) | Choose a participant from the list. | - |
+| **CSV profile** | Selects the column profile for CSV exports. The XRY and Cellebrite profiles are drafts. | Optional (default: Generic) | Choose one option. Generic, XRY (draft), Cellebrite (draft). | - |
+| **CSV mapping file (.toml)** | Supplies a custom column mapping for CSV imports. Provide a mapping if the parser cannot map the required columns. | Optional (default: Blank (use the profile's mapping)) | Enter the path to an existing TOML mapping file with the export's column names. | A supplied path does not point to a file, or the required columns cannot be mapped. |
+| **Browse…** | Fills the CSV mapping field with a file you select. | Button | On Windows, choose a .toml file when the CSV options are shown. | - |
+| **Platform name** | Overrides the platform name written to the RSMF. | Optional (default: Blank (use the parsed conversation's platform)) | Type the platform name to use in the output. | - |
+| **Preview** | Reads selected exports with the current settings and shows a sample of the interpreted data without writing conversion files. Enabled when the input list is nonempty and the tool is idle. | Button | Click to check the parsed times, senders and sample messages before conversion. | - |
+| **Preview** | Expands or collapses the preview results, including sample timestamps in their source form and UTC. The preview shows the parser's interpretation and cannot establish the authenticity of the export. | Button | Click the preview header when it appears. It opens expanded by default. | - |
+| **2. Hash algorithms (choose 1 or 2)** | Sets the hashes to compute per file. A case run may add or substitute an algorithm to compare with registered hashes. | Required | Select one or two. sha256 is selected initially. | The last selected box cannot be cleared. With two selected, the other boxes are disabled. |
+| **md5** | Computes the md5 hash for each file. | Optional (default: Unticked) | Tick or clear within the one- or two-algorithm limit. | - |
+| **sha1** | Computes the sha1 hash for each file. | Optional (default: Unticked) | Tick or clear within the one- or two-algorithm limit. | - |
+| **sha256** | Computes the sha256 hash for each file. | Optional (default: Ticked) | Tick or clear within the one- or two-algorithm limit. | - |
+| **sha512** | Computes the sha512 hash for each file. | Optional (default: Unticked) | Tick or clear within the one- or two-algorithm limit. | - |
+| **sha3-256** | Computes the sha3-256 hash for each file. | Optional (default: Unticked) | Tick or clear within the one- or two-algorithm limit. | - |
+| **blake3** | Computes the blake3 hash for each file. | Optional (default: Unticked) | Tick or clear within the one- or two-algorithm limit. | - |
+| **Report language** | Sets the language of the generated reports independently of the interface language. | Optional (default: English) | Choose English, Español, Français or all three. | - |
+| **Output folder** | Sets the base folder for standalone runs. A case folder supplies the output path and locks this field. | Required | Enter a writable folder path. The initial value is rakvor-out. | A blank path disables Start review outside a case. |
+| **Browse…** | Fills the standalone output folder with a folder you select. | Button | On Windows, choose a folder. The button is hidden when a case folder is set. | - |
+| **Examiner** | Sets the examiner name recorded in the run and reports. | Optional (default: Current OS user. A blank entry also uses this value.) | Type the examiner's name or identifier. | - |
+| **Case ID** | Identifies the case in the reports. Required to initialize a new case folder. For an existing case, a supplied ID must match the one already recorded. | Optional (default: Blank) | Enter the case identifier, or leave it blank for a standalone run without a case ID or to use the existing case's ID. | Missing for a new case, or different from the existing case ID. |
+| **Custody form** | Chooses the jurisdiction for the custody form. An existing case uses its recorded jurisdiction. | Optional (default: Colombia (Fiscalía)) | Choose Colombia or France. | - |
+| **Trusted timestamp** | Requests an RFC 3161 timestamp for the audit chain head. It applies to the recorded hash and cannot establish when the messages were sent or whether they are authentic. | Optional (default: On) | Tick to request a timestamp. Clear for an offline run without a TSA request. | - |
+| **Timestamp authority URL** | Sets the address of the timestamp authority. The field is disabled when timestamping is off. | Optional (default: http://timestamp.digicert.com) | Enter the RFC 3161 service URL when timestamping is on. | - |
+| **Signing certificate (.p12/.pfx)** | Supplies the PKCS#12 bundle used to sign generated PDFs. The signature applies to the PDF and cannot establish the truth of findings in it. | Optional (default: Blank (PDF signing off)) | Enter the path to an existing .p12 or .pfx file. | A supplied path does not point to a file. |
+| **Browse…** | Fills the signing certificate field with a file you select. | Button | On Windows, choose a .p12 or .pfx file. | - |
+| **Certificate password** | Unlocks the signing bundle if it has a password. The field masks the password and the app keeps it in memory without logging it. | Optional (default: Blank) | Type the PKCS#12 password if needed. | - |
+| **Start review** | Starts the review and conversion. While idle, it is enabled when inputs are listed or a case folder is set with intake off, the output location is set, and the current preview has no blocking usage issue. Further checks can still reject the settings on click. | Button | Resolve any required preview settings, then click to start. | - |
+| **Cancel** | Requests a stop while processing is underway. The run can leave partial output. | Button | Click during a run and wait for processing to stop. | - |
+| **Evidence IDs** | Expands or collapses the evidence IDs and registry statuses when available. These describe links to the case registry and cannot establish the authenticity of the exports. | Button | Click the evidence ID header when it appears. It opens expanded by default. | - |
+| **Open report** | Opens the run's HTML statistics report when a result is available. If all languages were selected, it opens the English report. | Button | Click in the result area. | - |
+| **Open log folder** | Opens the run's log folder when a result is available. | Button | Click in the result area to find audit.jsonl and the other log files. | - |
+| **Open RSMF folder** | Opens the conversion output folder when the result includes an RSMF directory. | Button | Click in the result area when the button is shown. | - |
+| **Open hash report** | Opens the RV HashInv intake statistics report for the chosen report language (English for all languages). If that HTML file is absent, it opens the intake report folder. | Button | Click in the result area when an intake report folder is available. | - |
+| **Warnings** | Expands or collapses warnings collected during processing. Warnings describe issues the tool encountered and cannot establish whether the chat content is true. | Button | Click the warnings header when it appears. It is collapsed by default. | - |
+
+What it writes and shows:
+
+- Standalone runs write logs to [output]/logs/[RUN-ID], reports to [output]/reports/[RUN-ID] and conversion output to [output]/rsmf/[RUN-ID].
+- Case runs write logs/, reports/ and rsmf/ under [case]/runs/rv-rsmf/[RUN-ID] and record the run in the case log. RV HashInv intake, if enabled, has its own run and reports in the case.
+- In rsmf, look under each export and conversation for YYYY-MM-DD.rsmf or undated.rsmf. Split days use suffixes such as -part01. The conversion traces are trace.csv, trace.json and conversions.json.
+- Reports include statistics.json, statistics.[LANG].html and statistics.[LANG].pdf. Each item folder under items/ includes technical.json, summary.json and custody.json.
+- Logs include audit.jsonl, audit.log, hashes.csv and environment.json. Successful chain verification found no edited, deleted or reordered entry. Detecting truncation or a full rewrite requires an outside anchor.
+
+The evidence is never modified: Rakvor tools only read it. Every result is a signal, not a verdict: it says what was observed, not what it proves.
+<!-- help:end -->
+
 ## Task 1: Look at an export before converting
 
 1. Run `preview` on the export. It reads the export exactly as `convert` would, and writes and logs nothing:

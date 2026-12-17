@@ -6,6 +6,19 @@ driver (software rendering).
 
 ![Main window](images/gui-main.png)
 
+## How to use (in-app help)
+
+The **How to use** button at the right of the top bar opens the conversion guide in the window. It shows the steps, the fields and buttons in form order, and where the run writes its outputs. Hover over a control to read its description. An asterisk marks the required evidence, hash selection and output folder. A case supplies the output folder automatically. The preview highlights time zone or date order when it needs a value.
+
+Click **Close** or press Escape to close the panel. **Open the guide** opens the installed quick guide in the interface language when the file is available. The next run includes help actions already taken (`ui_help_opened`, `ui_help_guide_opened`, `ui_help_closed`) in its audit log.
+
+```mermaid
+flowchart LR
+    A["Open help"] --> B["Read steps, controls and outputs"]
+    B --> C["Open the installed guide"]
+    B --> D["Return to the form"]
+```
+
 ## Workflow
 
 ```mermaid

@@ -416,6 +416,349 @@
     "intake_hint": "(hash inventory and evidence registry by the intake tool)",
     "intake_not_found": "rv-hashinv not found (hover for details)",
     "intake_progress": "Intake (RV HashInv)",
-    "open_hash_report": "Open hash report"
+    "open_hash_report": "Open hash report",
+    "release_link": "Open release page",
+    "remove_mark": "x",
+    "tsa_url": "Timestamp authority URL",
+    "md5": "md5",
+    "sha1": "sha1",
+    "sha256": "sha256",
+    "sha512": "sha512",
+    "sha3-256": "sha3-256",
+    "blake3": "blake3"
+  },
+  "help": {
+    "panel": {
+      "open": "How to use",
+      "open_tip": "Help for this screen: what it is for, the steps, every field (required or optional) and what it writes.",
+      "title": "How to use",
+      "close": "Close",
+      "screens": "Screen:",
+      "purpose": "What this screen is for",
+      "steps": "Steps",
+      "fields": "Fields and buttons",
+      "required_note": "Fields marked * are required. Hover over a field in the window to see what it means.",
+      "col_field": "Field (as shown)",
+      "col_meaning": "What it means",
+      "col_required": "Required?",
+      "col_input": "What to enter",
+      "col_validation": "Invalid when",
+      "yes": "Required",
+      "no": "Optional",
+      "button": "Button",
+      "default": "default: %{value}",
+      "outputs": "What it writes and shows",
+      "read_only": "The evidence is never modified: Rakvor tools only read it. Every result is a signal, not a verdict: it says what was observed, not what it proves.",
+      "guide": "Full guide (English)",
+      "guide_file": "quick-guide.md",
+      "guide_open": "Open the guide",
+      "guide_missing": "Not found next to this program (portable copy or developer build): see docs/quick-guide.md in the release zip or the repository.",
+      "escape": "Escape also closes this panel."
+    },
+    "main": {
+      "title": "Review and convert chat exports",
+      "purpose": "RV RSMF reads chat exports and converts conversations to RSMF 2.0 for Relativity. It reports how the exports were interpreted, what was written and any issues detected. The results cannot establish authenticity, completeness, or whether the messages accurately describe what happened.",
+      "steps": [
+        "Add chat exports by file, folder or path, or select an existing case folder to work from its registry. Enable RV HashInv intake to register the selected files in the case before conversion.",
+        "Set the chat export options and preview the selected inputs. Compare timestamps as written with their UTC values. Supply a time zone, date order or CSV mapping if the parser needs one, then preview again.",
+        "Choose the hash algorithms, report settings and optional timestamping or PDF signing. Start the review and watch for warnings or partial results.",
+        "Open the reports, logs and RSMF folder from the result area when available. Review failed exports and invalid RSMF files as well as successful conversions."
+      ],
+      "outputs": [
+        "Standalone runs write logs to [output]/logs/[RUN-ID], reports to [output]/reports/[RUN-ID] and conversion output to [output]/rsmf/[RUN-ID].",
+        "Case runs write logs/, reports/ and rsmf/ under [case]/runs/rv-rsmf/[RUN-ID] and record the run in the case log. RV HashInv intake, if enabled, has its own run and reports in the case.",
+        "In rsmf, look under each export and conversation for YYYY-MM-DD.rsmf or undated.rsmf. Split days use suffixes such as -part01. The conversion traces are trace.csv, trace.json and conversions.json.",
+        "Reports include statistics.json, statistics.[LANG].html and statistics.[LANG].pdf. Each item folder under items/ includes technical.json, summary.json and custody.json.",
+        "Logs include audit.jsonl, audit.log, hashes.csv and environment.json. Successful chain verification found no edited, deleted or reordered entry. Detecting truncation or a full rewrite requires an outside anchor."
+      ],
+      "field": {
+        "ui_lang": {
+          "meaning": "Changes the language of the window and its help. Report language is set separately.",
+          "input": "Choose English, Español or Français.",
+          "required": "no",
+          "default": "English"
+        },
+        "update_link": {
+          "meaning": "Opens the release page in your browser when the startup check finds a newer version.",
+          "input": "Click the link when it appears.",
+          "required": "button"
+        },
+        "evidence": {
+          "meaning": "The export files and folders to review.",
+          "input": "Add chat exports by file, folder or path, or select an existing case folder to work from its registry. Enable RV HashInv intake to register the selected files in the case before conversion.",
+          "required": "yes",
+          "validation": "An empty list disables the start button unless a case folder is set with intake off. In that case the registry supplies the inputs."
+        },
+        "add_files": {
+          "meaning": "Adds one or more files to the input list. You can also drag files onto the window.",
+          "input": "On Windows, choose files in the file picker.",
+          "required": "button"
+        },
+        "add_folder": {
+          "meaning": "Adds a folder to the input list. You can also drag a folder onto the window.",
+          "input": "On Windows, choose a folder in the folder picker.",
+          "required": "button"
+        },
+        "input_path": {
+          "meaning": "Lets you add a file or folder by path. Add at least one input unless you are using a case folder with RV HashInv intake off.",
+          "input": "Type or paste a file or folder path, then press Enter or click Add path.",
+          "required": "no",
+          "default": "Blank"
+        },
+        "add_path": {
+          "meaning": "Adds the path in the text box to the input list.",
+          "input": "Enter a path and click the button, or press Enter.",
+          "required": "button"
+        },
+        "remove_input": {
+          "meaning": "Removes the selected row from the input list. The file or folder stays on disk.",
+          "input": "Click x next to the path to remove.",
+          "required": "button"
+        },
+        "subfolders": {
+          "meaning": "Includes files in nested folders when scanning the input folders.",
+          "input": "Tick to include subfolders. Clear to scan only the files directly in each input folder.",
+          "required": "no",
+          "default": "On"
+        },
+        "case_dir": {
+          "meaning": "Links the run to a case folder and sets the output location. With intake off, an empty input list uses the files registered in the case.",
+          "input": "Enter a folder path. To initialize a new case, provide a case ID.",
+          "required": "no",
+          "default": "Blank unless supplied at launch"
+        },
+        "browse_case": {
+          "meaning": "Fills the case-folder field with a folder you select.",
+          "input": "On Windows, choose a folder in the folder picker.",
+          "required": "button"
+        },
+        "intake_hashinv": {
+          "meaning": "Runs RV HashInv on the selected inputs before conversion to register them in the case. Appears when a case folder is set.",
+          "input": "Tick to enable intake. Starting requires at least one input and a discoverable RV HashInv executable.",
+          "required": "no",
+          "default": "Off"
+        },
+        "source": {
+          "meaning": "Selects how to recognize the chat export format. An explicit selection forces that parser for the run.",
+          "input": "Choose one option. Detect automatically, WhatsApp (.txt / .zip), Telegram Desktop (JSON), Microsoft Teams (.msg), CSV (mobile forensic tool).",
+          "required": "no",
+          "default": "Detect automatically"
+        },
+        "timezone": {
+          "meaning": "Interprets local timestamps without a UTC offset. Required when the parser asks for a time zone. An unknown name is rejected and the previous setting is retained.",
+          "input": "Enter the device's IANA time zone, for example Europe/Paris or America/Bogota.",
+          "required": "no",
+          "default": "Blank",
+          "validation": "Unknown IANA name, or blank for WhatsApp, local Telegram dates without date_unixtime, or local CSV times without an offset or time zone."
+        },
+        "timezone_common": {
+          "meaning": "Fills the device time zone from a list of common IANA names.",
+          "input": "Choose the time zone used by the source device.",
+          "required": "no",
+          "default": "No selection"
+        },
+        "date_order": {
+          "meaning": "Sets how to read numeric dates. Choose an order when the parser flags ambiguous dates.",
+          "input": "Choose one option. Detect from the file, Day / month / year, Month / day / year, Year / month / day.",
+          "required": "no",
+          "default": "Detect from the file",
+          "validation": "Automatic detection cannot resolve ambiguous dates."
+        },
+        "custodian": {
+          "meaning": "Names the person to mark as custodian in the converted data.",
+          "input": "Type the participant's name or select it from the preview suggestions.",
+          "required": "no",
+          "default": "Blank (no custodian specified)"
+        },
+        "custodian_found": {
+          "meaning": "Fills the custodian field with a participant identified in the preview. Appears when the preview finds participants.",
+          "input": "Choose a participant from the list.",
+          "required": "no",
+          "default": "No selection"
+        },
+        "csv_profile": {
+          "meaning": "Selects the column profile for CSV exports. The XRY and Cellebrite profiles are drafts.",
+          "input": "Choose one option. Generic, XRY (draft), Cellebrite (draft).",
+          "required": "no",
+          "default": "Generic"
+        },
+        "csv_map": {
+          "meaning": "Supplies a custom column mapping for CSV imports. Provide a mapping if the parser cannot map the required columns.",
+          "input": "Enter the path to an existing TOML mapping file with the export's column names.",
+          "required": "no",
+          "default": "Blank (use the profile's mapping)",
+          "validation": "A supplied path does not point to a file, or the required columns cannot be mapped."
+        },
+        "browse_csv_map": {
+          "meaning": "Fills the CSV mapping field with a file you select.",
+          "input": "On Windows, choose a .toml file when the CSV options are shown.",
+          "required": "button"
+        },
+        "platform": {
+          "meaning": "Overrides the platform name written to the RSMF.",
+          "input": "Type the platform name to use in the output.",
+          "required": "no",
+          "default": "Blank (use the parsed conversation's platform)"
+        },
+        "preview": {
+          "meaning": "Reads selected exports with the current settings and shows a sample of the interpreted data without writing conversion files. Enabled when the input list is nonempty and the tool is idle.",
+          "input": "Click to check the parsed times, senders and sample messages before conversion.",
+          "required": "button"
+        },
+        "preview_panel": {
+          "meaning": "Expands or collapses the preview results, including sample timestamps in their source form and UTC. The preview shows the parser's interpretation and cannot establish the authenticity of the export.",
+          "input": "Click the preview header when it appears. It opens expanded by default.",
+          "required": "button"
+        },
+        "hashes": {
+          "meaning": "Sets the hashes to compute per file. A case run may add or substitute an algorithm to compare with registered hashes.",
+          "input": "Select one or two. sha256 is selected initially.",
+          "required": "yes",
+          "validation": "The last selected box cannot be cleared. With two selected, the other boxes are disabled."
+        },
+        "md5": {
+          "meaning": "Computes the md5 hash for each file.",
+          "input": "Tick or clear within the one- or two-algorithm limit.",
+          "required": "no",
+          "default": "Unticked"
+        },
+        "sha1": {
+          "meaning": "Computes the sha1 hash for each file.",
+          "input": "Tick or clear within the one- or two-algorithm limit.",
+          "required": "no",
+          "default": "Unticked"
+        },
+        "sha256": {
+          "meaning": "Computes the sha256 hash for each file.",
+          "input": "Tick or clear within the one- or two-algorithm limit.",
+          "required": "no",
+          "default": "Ticked"
+        },
+        "sha512": {
+          "meaning": "Computes the sha512 hash for each file.",
+          "input": "Tick or clear within the one- or two-algorithm limit.",
+          "required": "no",
+          "default": "Unticked"
+        },
+        "sha3_256": {
+          "meaning": "Computes the sha3-256 hash for each file.",
+          "input": "Tick or clear within the one- or two-algorithm limit.",
+          "required": "no",
+          "default": "Unticked"
+        },
+        "blake3": {
+          "meaning": "Computes the blake3 hash for each file.",
+          "input": "Tick or clear within the one- or two-algorithm limit.",
+          "required": "no",
+          "default": "Unticked"
+        },
+        "report_lang": {
+          "meaning": "Sets the language of the generated reports independently of the interface language.",
+          "input": "Choose English, Español, Français or all three.",
+          "required": "no",
+          "default": "English"
+        },
+        "out_dir": {
+          "meaning": "Sets the base folder for standalone runs. A case folder supplies the output path and locks this field.",
+          "input": "Enter a writable folder path. The initial value is rakvor-out.",
+          "required": "yes",
+          "validation": "A blank path disables Start review outside a case."
+        },
+        "browse_out": {
+          "meaning": "Fills the standalone output folder with a folder you select.",
+          "input": "On Windows, choose a folder. The button is hidden when a case folder is set.",
+          "required": "button"
+        },
+        "examiner": {
+          "meaning": "Sets the examiner name recorded in the run and reports.",
+          "input": "Type the examiner's name or identifier.",
+          "required": "no",
+          "default": "Current OS user. A blank entry also uses this value."
+        },
+        "case_id": {
+          "meaning": "Identifies the case in the reports. Required to initialize a new case folder. For an existing case, a supplied ID must match the one already recorded.",
+          "input": "Enter the case identifier, or leave it blank for a standalone run without a case ID or to use the existing case's ID.",
+          "required": "no",
+          "default": "Blank",
+          "validation": "Missing for a new case, or different from the existing case ID."
+        },
+        "jurisdiction": {
+          "meaning": "Chooses the jurisdiction for the custody form. An existing case uses its recorded jurisdiction.",
+          "input": "Choose Colombia or France.",
+          "required": "no",
+          "default": "Colombia (Fiscalía)"
+        },
+        "tsa": {
+          "meaning": "Requests an RFC 3161 timestamp for the audit chain head. It applies to the recorded hash and cannot establish when the messages were sent or whether they are authentic.",
+          "input": "Tick to request a timestamp. Clear for an offline run without a TSA request.",
+          "required": "no",
+          "default": "On"
+        },
+        "tsa_url": {
+          "meaning": "Sets the address of the timestamp authority. The field is disabled when timestamping is off.",
+          "input": "Enter the RFC 3161 service URL when timestamping is on.",
+          "required": "no",
+          "default": "http://timestamp.digicert.com"
+        },
+        "sign_cert": {
+          "meaning": "Supplies the PKCS#12 bundle used to sign generated PDFs. The signature applies to the PDF and cannot establish the truth of findings in it.",
+          "input": "Enter the path to an existing .p12 or .pfx file.",
+          "required": "no",
+          "default": "Blank (PDF signing off)",
+          "validation": "A supplied path does not point to a file."
+        },
+        "browse_sign_cert": {
+          "meaning": "Fills the signing certificate field with a file you select.",
+          "input": "On Windows, choose a .p12 or .pfx file.",
+          "required": "button"
+        },
+        "sign_pass": {
+          "meaning": "Unlocks the signing bundle if it has a password. The field masks the password and the app keeps it in memory without logging it.",
+          "input": "Type the PKCS#12 password if needed.",
+          "required": "no",
+          "default": "Blank"
+        },
+        "start": {
+          "meaning": "Starts the review and conversion. While idle, it is enabled when inputs are listed or a case folder is set with intake off, the output location is set, and the current preview has no blocking usage issue. Further checks can still reject the settings on click.",
+          "input": "Resolve any required preview settings, then click to start.",
+          "required": "button"
+        },
+        "cancel": {
+          "meaning": "Requests a stop while processing is underway. The run can leave partial output.",
+          "input": "Click during a run and wait for processing to stop.",
+          "required": "button"
+        },
+        "evidence_ids": {
+          "meaning": "Expands or collapses the evidence IDs and registry statuses when available. These describe links to the case registry and cannot establish the authenticity of the exports.",
+          "input": "Click the evidence ID header when it appears. It opens expanded by default.",
+          "required": "button"
+        },
+        "open_report": {
+          "meaning": "Opens the run's HTML statistics report when a result is available. If all languages were selected, it opens the English report.",
+          "input": "Click in the result area.",
+          "required": "button"
+        },
+        "open_logs": {
+          "meaning": "Opens the run's log folder when a result is available.",
+          "input": "Click in the result area to find audit.jsonl and the other log files.",
+          "required": "button"
+        },
+        "open_rsmf": {
+          "meaning": "Opens the conversion output folder when the result includes an RSMF directory.",
+          "input": "Click in the result area when the button is shown.",
+          "required": "button"
+        },
+        "open_hash_report": {
+          "meaning": "Opens the RV HashInv intake statistics report for the chosen report language (English for all languages). If that HTML file is absent, it opens the intake report folder.",
+          "input": "Click in the result area when an intake report folder is available.",
+          "required": "button"
+        },
+        "warnings": {
+          "meaning": "Expands or collapses warnings collected during processing. Warnings describe issues the tool encountered and cannot establish whether the chat content is true.",
+          "input": "Click the warnings header when it appears. It is collapsed by default.",
+          "required": "button"
+        }
+      }
+    }
   }
 }

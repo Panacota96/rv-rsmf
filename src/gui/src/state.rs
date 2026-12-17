@@ -325,6 +325,11 @@ impl GuiState {
         self.ui_actions.push((action.to_string(), details));
     }
 
+    /// Records help panel actions alongside the other UI actions.
+    pub(crate) fn note_help(&mut self, action: &str, details: Value) {
+        self.note(action, details);
+    }
+
     pub fn is_running(&self) -> bool {
         self.phase == Phase::Running
     }

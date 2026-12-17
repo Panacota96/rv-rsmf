@@ -8,6 +8,19 @@ sans pilote graphique (rendu logiciel).
 
 ![Fenêtre principale](images/gui-main.png)
 
+## Mode d’emploi (aide intégrée)
+
+Le bouton **Mode d'emploi**, à droite dans la barre supérieure, ouvre le guide de conversion dans la fenêtre. Il présente les étapes, les champs et boutons dans l’ordre du formulaire, ainsi que l’emplacement des sorties. Survolez une commande pour lire sa description. Un astérisque indique que les éléments de preuve, le choix des algorithmes de hachage et le dossier de sortie sont obligatoires. L'affaire détermine automatiquement le dossier de sortie. L’aperçu met en évidence le fuseau horaire ou l’ordre des dates lorsqu’une valeur est nécessaire.
+
+Cliquez sur **Fermer** ou appuyez sur Échap pour fermer le panneau. **Ouvrir le guide** ouvre le guide rapide installé dans la langue de l’interface si le fichier est disponible. Le journal d’audit de l’exécution suivante inclut les actions d’aide déjà effectuées (`ui_help_opened`, `ui_help_guide_opened`, `ui_help_closed`).
+
+```mermaid
+flowchart LR
+    A["Ouvrir l’aide"] --> B["Consulter les étapes, les commandes et les sorties"]
+    B --> C["Ouvrir le guide installé"]
+    B --> D["Revenir au formulaire"]
+```
+
 ## Déroulement
 
 ```mermaid
