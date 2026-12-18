@@ -90,7 +90,7 @@ Click **How to use** in the top bar to see the workflow and field reference. Cli
 
 RV RSMF reads chat exports and converts conversations to RSMF 2.0 for Relativity. It reports how the exports were interpreted, what was written and any issues detected. The results cannot establish authenticity, completeness, or whether the messages accurately describe what happened.
 
-1. Add chat exports by file, folder or path, or select an existing case folder to work from its registry. Enable RV HashInv intake to register the selected files in the case before conversion.
+1. Add chat exports by file, folder or path, or select an existing case folder to work from its registry. Enable RV HashInv intake to register the selected files in the case before conversion. With the case registry alone, the app skips preview and may report missing parser settings only during conversion. Add export paths if you want to preview first.
 2. Set the chat export options and preview the selected inputs. Compare timestamps as written with their UTC values. Supply a time zone, date order or CSV mapping if the parser needs one, then preview again.
 3. Choose the hash algorithms, report settings and optional timestamping or PDF signing. Start the review and watch for warnings or partial results.
 4. Open the reports, logs and RSMF folder from the result area when available. Review failed exports and invalid RSMF files as well as successful conversions.
@@ -154,7 +154,7 @@ What it writes and shows:
 - Case runs write logs/, reports/ and rsmf/ under [case]/runs/rv-rsmf/[RUN-ID] and record the run in the case log. RV HashInv intake, if enabled, has its own run and reports in the case.
 - In rsmf, look under each export and conversation for YYYY-MM-DD.rsmf or undated.rsmf. Split days use suffixes such as -part01. The conversion traces are trace.csv, trace.json and conversions.json.
 - Reports include statistics.json, statistics.[LANG].html and statistics.[LANG].pdf. Each item folder under items/ includes technical.json, summary.json and custody.json.
-- Logs include audit.jsonl, audit.log, hashes.csv and environment.json. Successful chain verification found no edited, deleted or reordered entry. Detecting truncation or a full rewrite requires an outside anchor.
+- Logs include audit.jsonl, audit.log, hashes.csv and environment.json. Conversion does not verify the completed audit log. Run rv-rsmf verify-log separately on audit.jsonl. A passing chain check means the tool detected no edits, deletions or changes in order that broke the chain. Detecting truncation or a full rewrite requires a trusted external anchor. Entries after the last anchor cannot be proven complete.
 
 The evidence is never modified: Rakvor tools only read it. Every result is a signal, not a verdict: it says what was observed, not what it proves.
 <!-- help:end -->
