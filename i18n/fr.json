@@ -416,6 +416,349 @@
     "intake_hint": "(inventaire des empreintes et registre des preuves par l'outil d'entrée)",
     "intake_not_found": "rv-hashinv introuvable (survoler pour les détails)",
     "intake_progress": "Entrée (RV HashInv)",
-    "open_hash_report": "Ouvrir le rapport d'empreintes"
+    "open_hash_report": "Ouvrir le rapport d'empreintes",
+    "release_link": "Ouvrir la page de la version",
+    "remove_mark": "x",
+    "tsa_url": "URL de l'autorité d'horodatage",
+    "md5": "md5",
+    "sha1": "sha1",
+    "sha256": "sha256",
+    "sha512": "sha512",
+    "sha3-256": "sha3-256",
+    "blake3": "blake3"
+  },
+  "help": {
+    "panel": {
+      "open": "Mode d'emploi",
+      "open_tip": "Aide de cet écran : à quoi il sert, les étapes, chaque champ (obligatoire ou facultatif) et ce qu'il écrit.",
+      "title": "Mode d'emploi",
+      "close": "Fermer",
+      "screens": "Écran :",
+      "purpose": "À quoi sert cet écran",
+      "steps": "Étapes",
+      "fields": "Champs et boutons",
+      "required_note": "Les champs marqués * sont obligatoires. Survolez un champ de la fenêtre pour voir ce qu'il signifie.",
+      "col_field": "Champ (tel qu'affiché)",
+      "col_meaning": "Ce qu'il signifie",
+      "col_required": "Obligatoire ?",
+      "col_input": "Quoi saisir",
+      "col_validation": "Invalide si",
+      "yes": "Obligatoire",
+      "no": "Facultatif",
+      "button": "Bouton",
+      "default": "par défaut : %{value}",
+      "outputs": "Ce qu'il écrit et affiche",
+      "read_only": "Les éléments de preuve ne sont jamais modifiés : les outils Rakvor les lisent seulement. Chaque résultat est un signal, pas un verdict : il dit ce qui a été observé, pas ce que cela prouve.",
+      "guide": "Guide complet (français)",
+      "guide_file": "quick-guide.fr.md",
+      "guide_open": "Ouvrir le guide",
+      "guide_missing": "Introuvable à côté de ce programme (copie portable ou version de développement) : voir docs/quick-guide.fr.md dans le zip de la version ou le dépôt.",
+      "escape": "La touche Échap ferme aussi ce panneau."
+    },
+    "main": {
+      "title": "Examiner et convertir des exports de conversations",
+      "purpose": "RV RSMF lit les exports de conversations et les convertit au format RSMF 2.0 pour Relativity. Il indique comment les exports ont été interprétés, quels fichiers ont été écrits et quels problèmes ont été détectés. Les résultats ne permettent d'établir ni l'authenticité ou l'exhaustivité des exports, ni si les messages relatent fidèlement les faits.",
+      "steps": [
+        "Ajoutez les fichiers ou dossiers d'export, saisissez leur chemin ou choisissez le dossier d'une affaire existante pour travailler à partir de son registre. Activez l'enregistrement par RV HashInv pour enregistrer les fichiers sélectionnés dans l'affaire avant la conversion. Si vous utilisez uniquement le registre de l'affaire, l'application saute l'étape de l'aperçu et peut ne signaler les paramètres manquants de l'analyseur que pendant la conversion. Ajoutez les chemins des exports pour obtenir un aperçu avant la conversion.",
+        "Réglez les options d'export et affichez l'aperçu des entrées sélectionnées. Comparez les dates et heures telles qu'elles figurent dans la source avec leurs valeurs en UTC. Si l'analyseur le demande, indiquez le fuseau horaire, l'ordre des dates ou la correspondance des colonnes CSV, puis relancez l'aperçu.",
+        "Choisissez les algorithmes de hachage, les réglages des rapports et, si nécessaire, l'horodatage ou la signature des PDF. Lancez l'examen et surveillez les avertissements ou les résultats partiels.",
+        "Ouvrez les rapports, les journaux et le dossier RSMF depuis la zone des résultats lorsqu'ils sont disponibles. Examinez les exports illisibles et les fichiers RSMF non valides ainsi que les conversions réussies."
+      ],
+      "outputs": [
+        "En mode autonome, les journaux sont écrits dans [sortie]/logs/[RUN-ID], les rapports dans [sortie]/reports/[RUN-ID] et les fichiers de conversion dans [sortie]/rsmf/[RUN-ID].",
+        "Dans une affaire, les répertoires logs/, reports/ et rsmf/ sont écrits sous [affaire]/runs/rv-rsmf/[RUN-ID] et l'exécution est consignée dans le journal de l'affaire. Si l'enregistrement par RV HashInv est activé, il dispose de sa propre exécution et de ses propres rapports dans l'affaire.",
+        "Dans rsmf, recherchez YYYY-MM-DD.rsmf ou undated.rsmf sous chaque export et conversation. Les journées fractionnées utilisent des suffixes comme -part01. Les traces de conversion sont trace.csv, trace.json et conversions.json.",
+        "Les rapports comprennent statistics.json, statistics.[LANG].html et statistics.[LANG].pdf. Chaque dossier d'élément sous items/ contient technical.json, summary.json et custody.json.",
+        "Les journaux comprennent audit.jsonl, audit.log, hashes.csv et environment.json. La conversion ne vérifie pas le journal d'audit final. Exécutez séparément rv-rsmf verify-log sur audit.jsonl. Si la vérification de la chaîne réussit, elle n'a détecté aucune modification, suppression ou permutation qui rompe la chaîne. La détection d'une troncature ou d'une réécriture complète nécessite un point de référence externe fiable. Il est impossible de prouver que les entrées après le dernier point de référence sont complètes."
+      ],
+      "field": {
+        "ui_lang": {
+          "meaning": "Change la langue de la fenêtre et de l'aide. La langue des rapports se règle séparément.",
+          "input": "Choisissez English, Español ou Français.",
+          "required": "no",
+          "default": "English"
+        },
+        "update_link": {
+          "meaning": "Ouvre la page de la version dans le navigateur si la vérification au démarrage trouve une version plus récente.",
+          "input": "Cliquez sur le lien lorsqu'il apparaît.",
+          "required": "button"
+        },
+        "evidence": {
+          "meaning": "Fichiers et dossiers d'export à examiner.",
+          "input": "Ajoutez les fichiers ou dossiers d'export, saisissez leur chemin ou choisissez le dossier d'une affaire existante pour travailler à partir de son registre. Activez l'enregistrement par RV HashInv pour enregistrer les fichiers sélectionnés dans l'affaire avant la conversion.",
+          "required": "yes",
+          "validation": "Une liste vide désactive le bouton de démarrage sauf si un dossier d'affaire est défini sans enregistrement préalable par RV HashInv. Le registre fournit alors les entrées."
+        },
+        "add_files": {
+          "meaning": "Ajoute un ou plusieurs fichiers à la liste des entrées. Vous pouvez aussi les glisser dans la fenêtre.",
+          "input": "Sous Windows, choisissez les fichiers dans le sélecteur.",
+          "required": "button"
+        },
+        "add_folder": {
+          "meaning": "Ajoute un dossier à la liste des entrées. Vous pouvez aussi le glisser dans la fenêtre.",
+          "input": "Sous Windows, choisissez un dossier dans le sélecteur.",
+          "required": "button"
+        },
+        "input_path": {
+          "meaning": "Permet d'ajouter un fichier ou un dossier par son chemin. Ajoutez au moins une entrée, sauf si vous utilisez un dossier de l'affaire avec l'enregistrement par RV HashInv désactivé.",
+          "input": "Saisissez ou collez le chemin, puis appuyez sur Entrée ou cliquez sur Ajouter le chemin.",
+          "required": "no",
+          "default": "Vide"
+        },
+        "add_path": {
+          "meaning": "Ajoute le chemin saisi à la liste des entrées.",
+          "input": "Saisissez un chemin et cliquez sur le bouton, ou appuyez sur Entrée.",
+          "required": "button"
+        },
+        "remove_input": {
+          "meaning": "Retire la ligne de la liste des entrées. Le fichier ou le dossier reste sur le disque.",
+          "input": "Cliquez sur le x à côté du chemin à retirer.",
+          "required": "button"
+        },
+        "subfolders": {
+          "meaning": "Inclut les fichiers des sous-dossiers lors du parcours des dossiers d'entrée.",
+          "input": "Cochez la case pour inclure les sous-dossiers. Décochez-la pour examiner uniquement les fichiers du premier niveau de chaque dossier d'entrée.",
+          "required": "no",
+          "default": "Activé"
+        },
+        "case_dir": {
+          "meaning": "Rattache l'exécution à un dossier de l'affaire et fixe l'emplacement des sorties. Si l'enregistrement est désactivé et la liste des entrées est vide, les fichiers enregistrés dans l'affaire sont utilisés.",
+          "input": "Saisissez le chemin du dossier. Pour initialiser une nouvelle affaire, indiquez son identifiant.",
+          "required": "no",
+          "default": "Vide, sauf si fourni au lancement"
+        },
+        "browse_case": {
+          "meaning": "Renseigne le champ du dossier de l'affaire avec le dossier sélectionné.",
+          "input": "Sous Windows, choisissez un dossier dans le sélecteur.",
+          "required": "button"
+        },
+        "intake_hashinv": {
+          "meaning": "Exécute RV HashInv sur les entrées sélectionnées avant la conversion pour les enregistrer dans l'affaire. La case apparaît lorsqu'un dossier de l'affaire est renseigné.",
+          "input": "Cochez la case pour activer l'enregistrement. Le démarrage exige au moins une entrée et un exécutable RV HashInv que l'application peut trouver.",
+          "required": "no",
+          "default": "Désactivé"
+        },
+        "source": {
+          "meaning": "Détermine comment le format d'exportation des conversations est reconnu. Un format choisi explicitement impose son analyseur à toute l'exécution.",
+          "input": "Choisissez une option. Détecter automatiquement, WhatsApp (.txt / .zip), Telegram Desktop (JSON), Microsoft Teams (.msg), CSV (outil d'extraction mobile).",
+          "required": "no",
+          "default": "Détecter automatiquement"
+        },
+        "timezone": {
+          "meaning": "Permet d'interpréter les heures locales dépourvues de décalage UTC. Le fuseau est obligatoire si l'analyseur le demande. Un nom inconnu est rejeté et la valeur précédente est conservée.",
+          "input": "Saisissez le fuseau horaire IANA de l'appareil, par exemple Europe/Paris ou America/Bogota.",
+          "required": "no",
+          "default": "Vide",
+          "validation": "Nom IANA inconnu ou champ vide pour WhatsApp, les dates locales de Telegram sans date_unixtime ou les heures locales CSV sans décalage ni fuseau horaire."
+        },
+        "timezone_common": {
+          "meaning": "Renseigne le fuseau horaire de l'appareil à partir d'une liste de noms IANA courants.",
+          "input": "Choisissez le fuseau utilisé par l'appareil source.",
+          "required": "no",
+          "default": "Aucune sélection"
+        },
+        "date_order": {
+          "meaning": "Détermine la lecture des dates numériques. Choisissez un ordre si l'analyseur signale des dates ambiguës.",
+          "input": "Choisissez une option. Détecter dans le fichier, Jour / mois / année, Mois / jour / année, Année / mois / jour.",
+          "required": "no",
+          "default": "Détecter dans le fichier",
+          "validation": "La détection automatique ne permet pas de départager les dates ambiguës."
+        },
+        "custodian": {
+          "meaning": "Indique la personne à désigner comme dépositaire dans les données converties.",
+          "input": "Saisissez le nom du participant ou sélectionnez-le parmi les suggestions de l'aperçu.",
+          "required": "no",
+          "default": "Vide (aucun dépositaire indiqué)"
+        },
+        "custodian_found": {
+          "meaning": "Renseigne le champ du dépositaire avec un participant identifié dans l'aperçu. Le sélecteur apparaît lorsque l'aperçu trouve des participants.",
+          "input": "Choisissez un participant dans la liste.",
+          "required": "no",
+          "default": "Aucune sélection"
+        },
+        "csv_profile": {
+          "meaning": "Sélectionne le profil de colonnes des exports CSV. Les profils XRY et Cellebrite sont provisoires.",
+          "input": "Choisissez une option. Générique, XRY (provisoire), Cellebrite (provisoire).",
+          "required": "no",
+          "default": "Générique"
+        },
+        "csv_map": {
+          "meaning": "Fournit une correspondance personnalisée des colonnes à l'import CSV. Indiquez une correspondance si l'analyseur ne peut pas associer les colonnes obligatoires.",
+          "input": "Saisissez le chemin d'un fichier TOML existant qui utilise les noms de colonnes de l'export.",
+          "required": "no",
+          "default": "Vide (la correspondance du profil est utilisée)",
+          "validation": "Le chemin indiqué ne désigne pas un fichier ou les colonnes obligatoires ne peuvent pas être associées."
+        },
+        "browse_csv_map": {
+          "meaning": "Renseigne le champ de correspondance CSV avec le fichier sélectionné.",
+          "input": "Sous Windows, choisissez un fichier .toml lorsque les options CSV sont affichées.",
+          "required": "button"
+        },
+        "platform": {
+          "meaning": "Remplace le nom de la plateforme inscrit dans le RSMF.",
+          "input": "Saisissez le nom de plateforme à utiliser dans la sortie.",
+          "required": "no",
+          "default": "Vide (la plateforme de la conversation analysée est utilisée)"
+        },
+        "preview": {
+          "meaning": "Lit les exports sélectionnés avec les réglages actuels et affiche un échantillon des données interprétées sans écrire de fichiers de conversion. Le bouton est actif si la liste des entrées contient un élément et qu'aucune exécution n'est en cours.",
+          "input": "Cliquez pour examiner les heures, les expéditeurs et les messages affichés avant la conversion.",
+          "required": "button"
+        },
+        "preview_panel": {
+          "meaning": "Déplie ou replie les résultats de l'aperçu, dont des exemples d'horodatage tels qu'ils figurent dans la source et en UTC. L'aperçu montre l'interprétation de l'analyseur et ne permet pas d'établir l'authenticité de l'export.",
+          "input": "Cliquez sur l'en-tête de l'aperçu lorsqu'il apparaît. Il est déplié par défaut.",
+          "required": "button"
+        },
+        "hashes": {
+          "meaning": "Définit les empreintes à calculer pour chaque fichier. Dans une affaire, l'application peut ajouter ou remplacer un algorithme pour comparer les empreintes avec celles du registre.",
+          "input": "Sélectionnez un ou deux algorithmes. La case sha256 est cochée au démarrage.",
+          "required": "yes",
+          "validation": "La dernière case cochée ne peut pas être décochée. Lorsque deux cases sont cochées, les autres sont désactivées."
+        },
+        "md5": {
+          "meaning": "Calcule l'empreinte md5 de chaque fichier.",
+          "input": "Cochez ou décochez la case dans la limite d'un ou deux algorithmes.",
+          "required": "no",
+          "default": "Décochée"
+        },
+        "sha1": {
+          "meaning": "Calcule l'empreinte sha1 de chaque fichier.",
+          "input": "Cochez ou décochez la case dans la limite d'un ou deux algorithmes.",
+          "required": "no",
+          "default": "Décochée"
+        },
+        "sha256": {
+          "meaning": "Calcule l'empreinte sha256 de chaque fichier.",
+          "input": "Cochez ou décochez la case dans la limite d'un ou deux algorithmes.",
+          "required": "no",
+          "default": "Cochée"
+        },
+        "sha512": {
+          "meaning": "Calcule l'empreinte sha512 de chaque fichier.",
+          "input": "Cochez ou décochez la case dans la limite d'un ou deux algorithmes.",
+          "required": "no",
+          "default": "Décochée"
+        },
+        "sha3_256": {
+          "meaning": "Calcule l'empreinte sha3-256 de chaque fichier.",
+          "input": "Cochez ou décochez la case dans la limite d'un ou deux algorithmes.",
+          "required": "no",
+          "default": "Décochée"
+        },
+        "blake3": {
+          "meaning": "Calcule l'empreinte blake3 de chaque fichier.",
+          "input": "Cochez ou décochez la case dans la limite d'un ou deux algorithmes.",
+          "required": "no",
+          "default": "Décochée"
+        },
+        "report_lang": {
+          "meaning": "Définit la langue des rapports générés indépendamment de celle de l'interface.",
+          "input": "Choisissez English, Español, Français ou les trois langues.",
+          "required": "no",
+          "default": "English"
+        },
+        "out_dir": {
+          "meaning": "Définit le dossier de base des exécutions autonomes. Lorsqu'un dossier de l'affaire est renseigné, il fixe le chemin de sortie et verrouille ce champ.",
+          "input": "Saisissez le chemin d'un dossier accessible en écriture. La valeur initiale est rakvor-out.",
+          "required": "yes",
+          "validation": "Un chemin vide désactive Lancer l'analyse hors d'une affaire."
+        },
+        "browse_out": {
+          "meaning": "Renseigne le dossier de sortie du mode autonome avec le dossier sélectionné.",
+          "input": "Sous Windows, choisissez un dossier. Le bouton est masqué lorsqu'un dossier de l'affaire est renseigné.",
+          "required": "button"
+        },
+        "examiner": {
+          "meaning": "Définit le nom de l'examinateur consigné dans l'exécution et les rapports.",
+          "input": "Saisissez le nom ou l'identifiant de l'examinateur.",
+          "required": "no",
+          "default": "Utilisateur actuel du système d'exploitation. Un champ vide utilise aussi cette valeur."
+        },
+        "case_id": {
+          "meaning": "Identifie l'affaire dans les rapports. L'identifiant est obligatoire pour initialiser un nouveau dossier de l'affaire. Pour une affaire existante, tout identifiant saisi doit correspondre à celui déjà enregistré.",
+          "input": "Saisissez l'identifiant de l'affaire ou laissez le champ vide pour une exécution autonome sans identifiant ou pour utiliser celui d'une affaire existante.",
+          "required": "no",
+          "default": "Vide",
+          "validation": "Absent pour une nouvelle affaire ou différent de l'identifiant de l'affaire existante."
+        },
+        "jurisdiction": {
+          "meaning": "Choisit la juridiction du formulaire de chaîne de conservation. Une affaire existante utilise la juridiction enregistrée.",
+          "input": "Choisissez Colombie ou France.",
+          "required": "no",
+          "default": "Colombie (Fiscalía)"
+        },
+        "tsa": {
+          "meaning": "Demande un horodatage RFC 3161 pour la dernière empreinte de la chaîne d'audit. Il porte sur l'empreinte consignée et ne permet d'établir ni la date d'envoi des messages ni leur authenticité.",
+          "input": "Cochez la case pour demander un horodatage. Décochez-la pour travailler hors ligne sans solliciter l'autorité d'horodatage.",
+          "required": "no",
+          "default": "Activé"
+        },
+        "tsa_url": {
+          "meaning": "Définit l'adresse de l'autorité d'horodatage. Le champ est désactivé lorsque l'horodatage est désactivé.",
+          "input": "Saisissez l'URL du service RFC 3161 lorsque l'horodatage est activé.",
+          "required": "no",
+          "default": "http://timestamp.digicert.com"
+        },
+        "sign_cert": {
+          "meaning": "Fournit le fichier PKCS#12 utilisé pour signer les PDF générés. La signature porte sur le PDF et ne permet pas d'établir la véracité des constats qu'il contient.",
+          "input": "Saisissez le chemin d'un fichier .p12 ou .pfx existant.",
+          "required": "no",
+          "default": "Vide (signature des PDF désactivée)",
+          "validation": "Le chemin indiqué ne désigne pas un fichier."
+        },
+        "browse_sign_cert": {
+          "meaning": "Renseigne le champ du certificat de signature avec le fichier sélectionné.",
+          "input": "Sous Windows, choisissez un fichier .p12 ou .pfx.",
+          "required": "button"
+        },
+        "sign_pass": {
+          "meaning": "Déverrouille le fichier de signature s'il est protégé par un mot de passe. Le champ masque le mot de passe et l'application le conserve en mémoire sans le journaliser.",
+          "input": "Saisissez le mot de passe du fichier PKCS#12 si nécessaire.",
+          "required": "no",
+          "default": "Vide"
+        },
+        "start": {
+          "meaning": "Lance l'examen et la conversion. Le bouton est actif si aucune exécution n'est en cours, si des entrées sont listées ou si un dossier de l'affaire est renseigné avec l'enregistrement désactivé, si l'emplacement de sortie est défini et si l'aperçu ne signale aucun problème de paramétrage bloquant. D'autres contrôles peuvent encore rejeter les réglages au clic.",
+          "input": "Renseignez les réglages demandés par l'aperçu, puis cliquez pour démarrer.",
+          "required": "button"
+        },
+        "cancel": {
+          "meaning": "Demande l'arrêt d'une exécution en cours. L'exécution peut laisser des sorties partielles.",
+          "input": "Cliquez pendant l'exécution et attendez l'arrêt du traitement.",
+          "required": "button"
+        },
+        "evidence_ids": {
+          "meaning": "Déplie ou replie les identifiants des éléments de preuve et leurs états dans le registre, lorsqu'ils sont disponibles. Ils décrivent les liens avec le registre de l'affaire et ne permettent pas d'établir l'authenticité des exports.",
+          "input": "Cliquez sur l'en-tête des identifiants lorsqu'il apparaît. Il est déplié par défaut.",
+          "required": "button"
+        },
+        "open_report": {
+          "meaning": "Ouvre le rapport HTML de statistiques lorsqu'un résultat est disponible. Si les trois langues ont été sélectionnées, le rapport en anglais s'ouvre.",
+          "input": "Cliquez dans la zone des résultats.",
+          "required": "button"
+        },
+        "open_logs": {
+          "meaning": "Ouvre le dossier des journaux de l'exécution lorsqu'un résultat est disponible.",
+          "input": "Cliquez dans la zone des résultats pour retrouver audit.jsonl et les autres fichiers journaux.",
+          "required": "button"
+        },
+        "open_rsmf": {
+          "meaning": "Ouvre le dossier de sortie de la conversion lorsque le résultat comprend un répertoire RSMF.",
+          "input": "Cliquez dans la zone des résultats lorsque le bouton apparaît.",
+          "required": "button"
+        },
+        "open_hash_report": {
+          "meaning": "Ouvre le rapport de statistiques de l'enregistrement RV HashInv dans la langue choisie pour les rapports (en anglais si toutes les langues sont sélectionnées). Si le fichier HTML est absent, le dossier des rapports d'enregistrement s'ouvre.",
+          "input": "Cliquez dans la zone des résultats lorsqu'un dossier des rapports d'enregistrement est disponible.",
+          "required": "button"
+        },
+        "warnings": {
+          "meaning": "Déplie ou replie les avertissements recueillis pendant le traitement. Ils décrivent les problèmes rencontrés par l'outil et ne permettent pas d'établir la véracité du contenu des conversations.",
+          "input": "Cliquez sur l'en-tête des avertissements lorsqu'il apparaît. Il est replié par défaut.",
+          "required": "button"
+        }
+      }
+    }
   }
 }

@@ -416,6 +416,349 @@
     "intake_hint": "(inventario de hashes y registro de evidencias por la herramienta de ingreso)",
     "intake_not_found": "rv-hashinv no encontrado (pase el ratón para ver detalles)",
     "intake_progress": "Ingreso (RV HashInv)",
-    "open_hash_report": "Abrir informe de hashes"
+    "open_hash_report": "Abrir informe de hashes",
+    "release_link": "Abrir página de la versión",
+    "remove_mark": "x",
+    "tsa_url": "URL de la autoridad de sellado de tiempo",
+    "md5": "md5",
+    "sha1": "sha1",
+    "sha256": "sha256",
+    "sha512": "sha512",
+    "sha3-256": "sha3-256",
+    "blake3": "blake3"
+  },
+  "help": {
+    "panel": {
+      "open": "Cómo usar",
+      "open_tip": "Ayuda de esta pantalla: para qué sirve, los pasos, cada campo (obligatorio u opcional) y lo que escribe.",
+      "title": "Cómo usar",
+      "close": "Cerrar",
+      "screens": "Pantalla:",
+      "purpose": "Para qué sirve esta pantalla",
+      "steps": "Pasos",
+      "fields": "Campos y botones",
+      "required_note": "Los campos marcados con * son obligatorios. Pase el ratón sobre un campo de la ventana para ver qué significa.",
+      "col_field": "Campo (como se ve)",
+      "col_meaning": "Qué significa",
+      "col_required": "¿Obligatorio?",
+      "col_input": "Qué escribir",
+      "col_validation": "No es válido si",
+      "yes": "Obligatorio",
+      "no": "Opcional",
+      "button": "Botón",
+      "default": "por defecto: %{value}",
+      "outputs": "Qué escribe y muestra",
+      "read_only": "La evidencia nunca se modifica: las herramientas Rakvor solo la leen. Cada resultado es una señal, no un veredicto: dice lo que se observó, no lo que prueba.",
+      "guide": "Guía completa (español)",
+      "guide_file": "quick-guide.es.md",
+      "guide_open": "Abrir la guía",
+      "guide_missing": "No se encuentra junto a este programa (copia portátil o compilación de desarrollo): vea docs/quick-guide.es.md en el zip de la versión o en el repositorio.",
+      "escape": "La tecla Escape también cierra este panel."
+    },
+    "main": {
+      "title": "Revisar y convertir exportaciones de chat",
+      "purpose": "RV RSMF lee exportaciones de chat y convierte las conversaciones a RSMF 2.0 para Relativity. Informa de cómo se interpretaron las exportaciones, qué archivos se escribieron y qué problemas se detectaron. Los resultados no permiten establecer la autenticidad o la exhaustividad de las exportaciones, ni si los mensajes describen fielmente lo ocurrido.",
+      "steps": [
+        "Agregue archivos, carpetas o rutas de exportación, o indique una carpeta de un caso existente para trabajar con su registro. Active el registro mediante RV HashInv para registrar los archivos seleccionados en el caso antes de convertirlos. Si usa solo el registro del caso, la aplicación omite la vista previa y puede que no avise de que faltan ajustes del analizador hasta la conversión. Agregue las rutas de las exportaciones si desea obtener una vista previa antes de convertirlas.",
+        "Ajuste las opciones de exportación de chat y obtenga una vista previa de las entradas seleccionadas. Compare las fechas y horas tal como aparecen en la fuente con sus valores en UTC. Indique la zona horaria, el orden de las fechas o la asignación CSV si el analizador lo solicita, y vuelva a generar la vista previa.",
+        "Elija los algoritmos de hash, los ajustes de los informes y, si corresponde, el sellado de tiempo o la firma de PDF. Inicie la revisión y preste atención a las advertencias y a los resultados parciales.",
+        "Abra los informes, los registros y la carpeta RSMF desde el área de resultados cuando estén disponibles. Revise las exportaciones que no se pudieron leer y los archivos RSMF no válidos, además de las conversiones correctas."
+      ],
+      "outputs": [
+        "En una ejecución independiente se escriben los registros en [salida]/logs/[RUN-ID], los informes en [salida]/reports/[RUN-ID] y los archivos de conversión en [salida]/rsmf/[RUN-ID].",
+        "En una ejecución vinculada a un caso se escriben logs/, reports/ y rsmf/ en [caso]/runs/rv-rsmf/[RUN-ID] y se anota la ejecución en el registro del caso. Si se activa el registro mediante RV HashInv, este tiene su propia ejecución y sus propios informes en el caso.",
+        "En rsmf, busque YYYY-MM-DD.rsmf o undated.rsmf dentro de cada exportación y conversación. Los días divididos usan sufijos como -part01. Las trazas de conversión son trace.csv, trace.json y conversions.json.",
+        "Los informes incluyen statistics.json, statistics.[LANG].html y statistics.[LANG].pdf. Cada carpeta de elemento en items/ incluye technical.json, summary.json y custody.json.",
+        "Los registros incluyen audit.jsonl, audit.log, hashes.csv y environment.json. La conversión no verifica el registro de auditoría final. Ejecute rv-rsmf verify-log por separado sobre audit.jsonl. Si la verificación de la cadena es satisfactoria, no se han detectado modificaciones, eliminaciones ni cambios de orden que rompan la cadena. Para detectar un truncamiento o una reescritura completa se necesita una referencia externa de confianza. No se puede demostrar que las entradas posteriores a la última referencia estén completas."
+      ],
+      "field": {
+        "ui_lang": {
+          "meaning": "Cambia el idioma de la ventana y de la ayuda. El idioma de los informes se elige por separado.",
+          "input": "Elija English, Español o Français.",
+          "required": "no",
+          "default": "English"
+        },
+        "update_link": {
+          "meaning": "Abre la página de la versión en el navegador cuando la comprobación al inicio detecta una versión más reciente.",
+          "input": "Haga clic en el enlace cuando aparezca.",
+          "required": "button"
+        },
+        "evidence": {
+          "meaning": "Archivos y carpetas de exportación que se revisarán.",
+          "input": "Agregue archivos, carpetas o rutas de exportación, o indique una carpeta de un caso existente para trabajar con su registro. Active el registro mediante RV HashInv para registrar los archivos seleccionados en el caso antes de convertirlos.",
+          "required": "yes",
+          "validation": "Una lista vacía desactiva el botón de inicio salvo si hay una carpeta de caso sin registro previo por RV HashInv. En ese caso el registro del caso proporciona las entradas."
+        },
+        "add_files": {
+          "meaning": "Agrega uno o varios archivos a la lista de entradas. También puede arrastrar archivos a la ventana.",
+          "input": "En Windows, elija los archivos en el selector.",
+          "required": "button"
+        },
+        "add_folder": {
+          "meaning": "Agrega una carpeta a la lista de entradas. También puede arrastrar una carpeta a la ventana.",
+          "input": "En Windows, elija una carpeta en el selector.",
+          "required": "button"
+        },
+        "input_path": {
+          "meaning": "Permite agregar un archivo o una carpeta por su ruta. Agregue al menos una entrada, salvo si usa una carpeta del caso con el registro mediante RV HashInv desactivado.",
+          "input": "Escriba o pegue la ruta y pulse Intro o haga clic en Agregar ruta.",
+          "required": "no",
+          "default": "Vacío"
+        },
+        "add_path": {
+          "meaning": "Agrega a la lista de entradas la ruta del cuadro de texto.",
+          "input": "Escriba una ruta y haga clic en el botón, o pulse Intro.",
+          "required": "button"
+        },
+        "remove_input": {
+          "meaning": "Quita la fila de la lista de entradas. El archivo o la carpeta permanece en el disco.",
+          "input": "Haga clic en la x junto a la ruta que desea quitar.",
+          "required": "button"
+        },
+        "subfolders": {
+          "meaning": "Incluye los archivos de las subcarpetas al recorrer las carpetas de entrada.",
+          "input": "Marque la casilla para incluir las subcarpetas. Desmárquela para revisar solo los archivos del primer nivel de cada carpeta de entrada.",
+          "required": "no",
+          "default": "Activado"
+        },
+        "case_dir": {
+          "meaning": "Vincula la ejecución a una carpeta del caso y fija la ubicación de las salidas. Con el registro desactivado, si la lista de entradas está vacía se usan los archivos registrados en el caso.",
+          "input": "Escriba la ruta de la carpeta. Para inicializar un caso nuevo, indique su identificador.",
+          "required": "no",
+          "default": "Vacío, salvo si se indica al iniciar"
+        },
+        "browse_case": {
+          "meaning": "Rellena el campo de la carpeta del caso con la carpeta que elija.",
+          "input": "En Windows, elija una carpeta en el selector.",
+          "required": "button"
+        },
+        "intake_hashinv": {
+          "meaning": "Ejecuta RV HashInv sobre las entradas seleccionadas antes de convertirlas para registrarlas en el caso. Aparece al indicar una carpeta del caso.",
+          "input": "Marque la casilla para activar el registro. Para iniciar se necesita al menos una entrada y que la aplicación pueda localizar el ejecutable de RV HashInv.",
+          "required": "no",
+          "default": "Desactivado"
+        },
+        "source": {
+          "meaning": "Determina cómo se identifica el formato de exportación del chat. Si elige un formato, se aplica su analizador a toda la ejecución.",
+          "input": "Elija una opción. Detectar automáticamente, WhatsApp (.txt / .zip), Telegram Desktop (JSON), Microsoft Teams (.msg), CSV (herramienta forense móvil).",
+          "required": "no",
+          "default": "Detectar automáticamente"
+        },
+        "timezone": {
+          "meaning": "Permite interpretar horas locales sin desfase UTC. Es obligatorio si el analizador solicita una zona horaria. Si el nombre no se reconoce, se conserva el valor anterior.",
+          "input": "Escriba la zona horaria IANA del dispositivo, por ejemplo Europe/Paris o America/Bogota.",
+          "required": "no",
+          "default": "Vacío",
+          "validation": "Nombre IANA desconocido o campo vacío para WhatsApp, fechas locales de Telegram sin date_unixtime u horas locales de CSV sin desfase ni zona horaria."
+        },
+        "timezone_common": {
+          "meaning": "Rellena la zona horaria del dispositivo a partir de una lista de nombres IANA habituales.",
+          "input": "Elija la zona horaria que usaba el dispositivo de origen.",
+          "required": "no",
+          "default": "Sin selección"
+        },
+        "date_order": {
+          "meaning": "Determina cómo se leen las fechas numéricas. Elija un orden si el analizador señala fechas ambiguas.",
+          "input": "Elija una opción. Detectar en el archivo, Día / mes / año, Mes / día / año, Año / mes / día.",
+          "required": "no",
+          "default": "Detectar en el archivo",
+          "validation": "La detección automática no puede resolver fechas ambiguas."
+        },
+        "custodian": {
+          "meaning": "Indica a quién identificar como custodio en los datos convertidos.",
+          "input": "Escriba el nombre del participante o selecciónelo entre las sugerencias de la vista previa.",
+          "required": "no",
+          "default": "Vacío (sin custodio indicado)"
+        },
+        "custodian_found": {
+          "meaning": "Rellena el campo del custodio con un participante identificado en la vista previa. Aparece cuando se encuentran participantes.",
+          "input": "Elija un participante de la lista.",
+          "required": "no",
+          "default": "Sin selección"
+        },
+        "csv_profile": {
+          "meaning": "Selecciona el perfil de columnas para exportaciones CSV. Los perfiles de XRY y Cellebrite son preliminares.",
+          "input": "Elija una opción. Genérico, XRY (borrador), Cellebrite (borrador).",
+          "required": "no",
+          "default": "Genérico"
+        },
+        "csv_map": {
+          "meaning": "Proporciona una asignación de columnas personalizada para importar CSV. Indique una asignación si el analizador no puede asociar las columnas obligatorias.",
+          "input": "Escriba la ruta de un archivo TOML existente que use los nombres de columna de la exportación.",
+          "required": "no",
+          "default": "Vacío (se usa la asignación del perfil)",
+          "validation": "La ruta indicada no apunta a un archivo o no se pueden asignar las columnas obligatorias."
+        },
+        "browse_csv_map": {
+          "meaning": "Rellena el campo de asignación CSV con el archivo que elija.",
+          "input": "En Windows, elija un archivo .toml cuando se muestren las opciones CSV.",
+          "required": "button"
+        },
+        "platform": {
+          "meaning": "Sustituye el nombre de la plataforma que se escribe en el RSMF.",
+          "input": "Escriba el nombre de plataforma que desea usar en la salida.",
+          "required": "no",
+          "default": "Vacío (se usa la plataforma de la conversación analizada)"
+        },
+        "preview": {
+          "meaning": "Lee las exportaciones seleccionadas con los ajustes actuales y muestra una muestra de los datos interpretados sin escribir archivos de conversión. Se habilita si hay entradas y no hay una ejecución en curso.",
+          "input": "Haga clic para revisar las horas, los remitentes y los mensajes de muestra antes de convertir.",
+          "required": "button"
+        },
+        "preview_panel": {
+          "meaning": "Expande o contrae los resultados de la vista previa, con ejemplos de fechas y horas tal como aparecen en la fuente y en UTC. La vista previa muestra la interpretación del analizador y no permite establecer la autenticidad de la exportación.",
+          "input": "Haga clic en el encabezado de la vista previa cuando aparezca. Se muestra expandido por defecto.",
+          "required": "button"
+        },
+        "hashes": {
+          "meaning": "Define las huellas que se calculan para cada archivo. En un caso se puede agregar o sustituir un algoritmo para cotejar las huellas con el registro.",
+          "input": "Seleccione uno o dos. Al inicio está seleccionado sha256.",
+          "required": "yes",
+          "validation": "La última casilla marcada no se puede desmarcar. Si hay dos marcadas, las demás quedan desactivadas."
+        },
+        "md5": {
+          "meaning": "Calcula la huella md5 de cada archivo.",
+          "input": "Marque o desmarque la casilla respetando el límite de uno o dos algoritmos.",
+          "required": "no",
+          "default": "Desmarcada"
+        },
+        "sha1": {
+          "meaning": "Calcula la huella sha1 de cada archivo.",
+          "input": "Marque o desmarque la casilla respetando el límite de uno o dos algoritmos.",
+          "required": "no",
+          "default": "Desmarcada"
+        },
+        "sha256": {
+          "meaning": "Calcula la huella sha256 de cada archivo.",
+          "input": "Marque o desmarque la casilla respetando el límite de uno o dos algoritmos.",
+          "required": "no",
+          "default": "Marcada"
+        },
+        "sha512": {
+          "meaning": "Calcula la huella sha512 de cada archivo.",
+          "input": "Marque o desmarque la casilla respetando el límite de uno o dos algoritmos.",
+          "required": "no",
+          "default": "Desmarcada"
+        },
+        "sha3_256": {
+          "meaning": "Calcula la huella sha3-256 de cada archivo.",
+          "input": "Marque o desmarque la casilla respetando el límite de uno o dos algoritmos.",
+          "required": "no",
+          "default": "Desmarcada"
+        },
+        "blake3": {
+          "meaning": "Calcula la huella blake3 de cada archivo.",
+          "input": "Marque o desmarque la casilla respetando el límite de uno o dos algoritmos.",
+          "required": "no",
+          "default": "Desmarcada"
+        },
+        "report_lang": {
+          "meaning": "Define el idioma de los informes generados independientemente del idioma de la interfaz.",
+          "input": "Elija English, Español, Français o los tres idiomas.",
+          "required": "no",
+          "default": "English"
+        },
+        "out_dir": {
+          "meaning": "Define la carpeta base de las ejecuciones independientes. Si indica una carpeta del caso, esta determina la ruta de salida y bloquea el campo.",
+          "input": "Introduzca la ruta de una carpeta con permiso de escritura. El valor inicial es rakvor-out.",
+          "required": "yes",
+          "validation": "Una ruta vacía desactiva Iniciar revisión fuera de un caso."
+        },
+        "browse_out": {
+          "meaning": "Rellena el campo de salida independiente con la carpeta que elija.",
+          "input": "En Windows, elija una carpeta. El botón se oculta si hay una carpeta del caso.",
+          "required": "button"
+        },
+        "examiner": {
+          "meaning": "Define el nombre del examinador que se registra en la ejecución y los informes.",
+          "input": "Escriba el nombre o identificador del examinador.",
+          "required": "no",
+          "default": "Usuario actual del sistema operativo. Si deja el campo vacío, se usa el mismo valor."
+        },
+        "case_id": {
+          "meaning": "Identifica el caso en los informes. Es obligatorio para inicializar una carpeta del caso nueva. En un caso existente, el identificador que indique debe coincidir con el ya registrado.",
+          "input": "Escriba el identificador del caso o deje el campo vacío para una ejecución independiente sin identificador o para usar el de un caso existente.",
+          "required": "no",
+          "default": "Vacío",
+          "validation": "Falta en un caso nuevo o no coincide con el identificador del caso existente."
+        },
+        "jurisdiction": {
+          "meaning": "Elige la jurisdicción del formulario de cadena de custodia. Un caso existente usa su jurisdicción registrada.",
+          "input": "Elija Colombia o Francia.",
+          "required": "no",
+          "default": "Colombia (Fiscalía)"
+        },
+        "tsa": {
+          "meaning": "Solicita un sello de tiempo RFC 3161 para la última huella de la cadena de auditoría. El sello se aplica a la huella registrada y no permite establecer cuándo se enviaron los mensajes ni si son auténticos.",
+          "input": "Marque la casilla para solicitar un sello de tiempo. Desmárquela para trabajar sin conexión y sin enviar una solicitud a la autoridad de sellado de tiempo.",
+          "required": "no",
+          "default": "Activado"
+        },
+        "tsa_url": {
+          "meaning": "Define la dirección de la autoridad de sellado de tiempo. El campo se deshabilita al desactivar el sellado de tiempo.",
+          "input": "Escriba la URL del servicio RFC 3161 cuando el sellado de tiempo esté activado.",
+          "required": "no",
+          "default": "http://timestamp.digicert.com"
+        },
+        "sign_cert": {
+          "meaning": "Proporciona el archivo PKCS#12 que se usa para firmar los PDF generados. La firma se aplica al PDF y no permite establecer la veracidad de los hallazgos que contiene.",
+          "input": "Escriba la ruta de un archivo .p12 o .pfx existente.",
+          "required": "no",
+          "default": "Vacío (firma de PDF desactivada)",
+          "validation": "La ruta indicada no apunta a un archivo."
+        },
+        "browse_sign_cert": {
+          "meaning": "Rellena el campo del certificado de firma con el archivo que elija.",
+          "input": "En Windows, elija un archivo .p12 o .pfx.",
+          "required": "button"
+        },
+        "sign_pass": {
+          "meaning": "Desbloquea el archivo de firma si tiene contraseña. El campo oculta la contraseña y la aplicación la conserva en memoria sin registrarla.",
+          "input": "Escriba la contraseña del archivo PKCS#12 si hace falta.",
+          "required": "no",
+          "default": "Vacío"
+        },
+        "start": {
+          "meaning": "Inicia la revisión y la conversión. Se habilita si no hay una ejecución en curso, hay entradas o una carpeta del caso con el registro desactivado, se ha indicado una ubicación de salida y la vista previa no detecta problemas de configuración que impidan continuar. Al hacer clic se aplican comprobaciones adicionales que pueden rechazar los ajustes.",
+          "input": "Complete los ajustes que solicite la vista previa y haga clic para iniciar.",
+          "required": "button"
+        },
+        "cancel": {
+          "meaning": "Solicita detener una ejecución en curso. La ejecución puede dejar salidas parciales.",
+          "input": "Haga clic durante la ejecución y espere a que se detenga el procesamiento.",
+          "required": "button"
+        },
+        "evidence_ids": {
+          "meaning": "Expande o contrae los identificadores de evidencia y sus estados en el registro, cuando están disponibles. Indican su relación con el registro del caso y no permiten establecer la autenticidad de las exportaciones.",
+          "input": "Haga clic en el encabezado de los identificadores de evidencia cuando aparezca. Se muestra expandido por defecto.",
+          "required": "button"
+        },
+        "open_report": {
+          "meaning": "Abre el informe HTML de estadísticas cuando hay un resultado. Si se seleccionaron los tres idiomas, abre el informe en inglés.",
+          "input": "Haga clic en el área de resultados.",
+          "required": "button"
+        },
+        "open_logs": {
+          "meaning": "Abre la carpeta de registros de la ejecución cuando hay un resultado.",
+          "input": "Haga clic en el área de resultados para localizar audit.jsonl y los demás archivos de registro.",
+          "required": "button"
+        },
+        "open_rsmf": {
+          "meaning": "Abre la carpeta de salida de la conversión cuando el resultado incluye un directorio RSMF.",
+          "input": "Haga clic en el área de resultados cuando aparezca el botón.",
+          "required": "button"
+        },
+        "open_hash_report": {
+          "meaning": "Abre el informe de estadísticas del registro de RV HashInv en el idioma de informe elegido (inglés si se eligieron todos los idiomas). Si no existe ese archivo HTML, abre la carpeta de informes del registro.",
+          "input": "Haga clic en el área de resultados cuando haya una carpeta de informes del registro.",
+          "required": "button"
+        },
+        "warnings": {
+          "meaning": "Expande o contrae las advertencias recopiladas durante el procesamiento. Las advertencias describen problemas que encontró la herramienta y no permiten establecer si el contenido del chat es verídico.",
+          "input": "Haga clic en el encabezado de advertencias cuando aparezca. Se muestra contraído por defecto.",
+          "required": "button"
+        }
+      }
+    }
   }
 }

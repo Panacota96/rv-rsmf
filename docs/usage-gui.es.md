@@ -8,6 +8,19 @@ gráfico (renderizado por software).
 
 ![Ventana principal](images/gui-main.png)
 
+## Cómo usar (ayuda integrada)
+
+El botón **Cómo usar**, a la derecha de la barra superior, abre la guía de conversión en la ventana. Muestra los pasos, los campos y botones en el orden del formulario y dónde se escriben los resultados. Sitúe el puntero sobre un control para leer su descripción. Un asterisco marca los datos obligatorios de evidencia, algoritmos de hash y carpeta de salida. El caso proporciona automáticamente la carpeta de salida. La vista previa resalta la zona horaria o el orden de fechas cuando se necesita un valor.
+
+Haga clic en **Cerrar** o pulse Esc para cerrar el panel. **Abrir la guía** abre la guía rápida instalada en el idioma de la interfaz si el archivo está disponible. El registro de auditoría de la siguiente ejecución incluye las acciones de ayuda ya realizadas (`ui_help_opened`, `ui_help_guide_opened`, `ui_help_closed`).
+
+```mermaid
+flowchart LR
+    A["Abrir la ayuda"] --> B["Consultar pasos, controles y salidas"]
+    B --> C["Abrir la guía instalada"]
+    B --> D["Volver al formulario"]
+```
+
 ## Flujo de trabajo
 
 ```mermaid
