@@ -1,5 +1,7 @@
 # Development, tests and CI
 
+[Trace one result from theory to a core test](architecture.md#developer-walkthrough) · [Theory of operation](theory.md)
+
 ## Build and test locally
 
 ```bash
