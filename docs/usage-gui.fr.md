@@ -21,6 +21,8 @@ flowchart LR
     B --> D["Revenir au formulaire"]
 ```
 
+Le parcours des dossiers ignore les liens symboliques, les jonctions et les fichiers spéciaux. L'avertissement et le rapport statistique indiquent leur nombre. L'application cite jusqu'à trois exemples et `audit.jsonl` consigne chaque entrée ignorée. Pendant une exécution, la fenêtre ignore les fichiers et dossiers déposés et affiche un avis. Si le traitement s'arrête de façon inattendue, l'application marque l'exécution comme échouée. Son dossier est incomplet.
+
 ## Déroulement
 
 ```mermaid

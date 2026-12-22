@@ -225,7 +225,11 @@ flowchart LR
 - Files are opened read-only; modification times are compared before and after hashing (`mtime_unchanged`).
 - The export is read again by the parser and attachments again when packed; those reads are not re-hashed against
   the first pass (gap G20): work on a write-protected copy.
-- Symbolic links are never followed; attachment paths that leave the export folder (`..`, absolute, drive letters)
+- Folder scans never follow symbolic links or junctions. Each skipped entry produces an
+  `input_entry_skipped` audit record with `path` and `kind` (`symlink`, `junction` or `other`).
+  The `input_entries_skipped` progress event carries the count and up to three examples.
+  `statistics.json` records `totals.input_entries_skipped` separately from errors and findings.
+- In exports, attachment paths that leave the export folder (`..`, absolute, drive letters)
   are refused and reported as missing.
 - The tool does not replace the acquisition: how the export was made (by the custodian on the phone, by a forensic
   tool, by Purview) must be documented separately.
