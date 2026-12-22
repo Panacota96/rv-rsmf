@@ -343,6 +343,7 @@
     "start": "Start review",
     "cancel": "Cancel",
     "drop_ignored_running": "Drop ignored because a run is in progress.",
+    "preview_entries_skipped": "Links and special files skipped ({count}): this preview does not include them.",
     "cancelling": "Cancelling: finishing the current file, then writing partial reports…",
     "files": "files",
     "elapsed": "Elapsed",

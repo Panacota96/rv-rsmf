@@ -343,6 +343,7 @@
     "start": "Iniciar revisión",
     "cancel": "Cancelar",
     "drop_ignored_running": "Se ignoró lo que soltó porque hay una ejecución en curso.",
+    "preview_entries_skipped": "Enlaces y archivos especiales omitidos ({count}): esta vista previa no los incluye.",
     "cancelling": "Cancelando: se termina el archivo actual y se escriben informes parciales…",
     "files": "archivos",
     "elapsed": "Tiempo transcurrido",

@@ -80,7 +80,8 @@ fn link_tag(path: &Path) -> std::io::Result<u32> {
     Ok(info.ReparseTag)
 }
 
-pub(crate) fn collect_with_skips(
+/// As [`collect`], but calls `skipped` with every link or special file a folder scan leaves out.
+pub fn collect_with_skips(
     inputs: &[PathBuf],
     list_file: Option<&Path>,
     recursive: bool,

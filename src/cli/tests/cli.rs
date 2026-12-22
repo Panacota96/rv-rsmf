@@ -148,6 +148,63 @@ fn missing_input_is_a_runtime_error_and_is_audited() {
 }
 
 #[test]
+fn skipped_links_are_shown_to_the_user() {
+    let ev = tempfile::tempdir().unwrap();
+    let outside = tempfile::tempdir().unwrap();
+    let out = tempfile::tempdir().unwrap();
+    for f in std::fs::read_dir(sample()).unwrap() {
+        let p = f.unwrap().path();
+        if p.is_file() {
+            std::fs::copy(&p, ev.path().join(p.file_name().unwrap())).unwrap();
+        }
+    }
+    let link = ev.path().join("outside");
+    #[cfg(windows)]
+    assert!(
+        std::process::Command::new("cmd")
+            .args(["/c", "mklink", "/J"])
+            .arg(&link)
+            .arg(outside.path())
+            .status()
+            .unwrap()
+            .success()
+    );
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(outside.path(), &link).unwrap();
+    bin()
+        .args(["scan", "-i"])
+        .arg(ev.path())
+        .args(["--lang", "all", "--progress", "none", "-o"])
+        .arg(out.path())
+        .assert()
+        .code(0)
+        .stderr(predicate::str::contains("audit.jsonl"));
+    bin()
+        .args(["preview", "-i"])
+        .arg(ev.path())
+        .assert()
+        .stderr(predicate::str::contains(
+            "1 link(s) or special file(s) skipped",
+        ));
+    let reports = only_dir(&out.path().join("reports"));
+    let stats: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(reports.join("statistics.json")).unwrap()).unwrap();
+    assert_eq!(stats["totals"]["input_entries_skipped"], 1);
+    for lang in ["en", "es", "fr"] {
+        let label = rv_rsmf_core::i18n::catalog(lang).label("input_entries_skipped");
+        assert_ne!(label, "input_entries_skipped");
+        let html =
+            std::fs::read_to_string(reports.join(format!("statistics.{lang}.html"))).unwrap();
+        assert!(html.contains(&label.replace("{count}", "1")), "{lang}");
+    }
+    bin()
+        .arg("verify-log")
+        .arg(only_dir(&out.path().join("logs")))
+        .assert()
+        .code(0);
+}
+
+#[test]
 fn bulk_scan_writes_reports_logs_and_verifiable_chain() {
     let out = tempfile::tempdir().unwrap();
     bin()

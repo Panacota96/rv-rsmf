@@ -343,6 +343,7 @@
     "start": "Lancer l'analyse",
     "cancel": "Annuler",
     "drop_ignored_running": "Dépôt ignoré : une exécution est en cours.",
+    "preview_entries_skipped": "Liens et fichiers spéciaux ignorés ({count}) : cet aperçu ne les inclut pas.",
     "cancelling": "Annulation : fin du fichier en cours, puis écriture des rapports partiels…",
     "files": "fichiers",
     "elapsed": "Temps écoulé",

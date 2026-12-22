@@ -720,6 +720,14 @@ impl HashInvApp {
                     format!("{}: {e}", self.state.tr("preview_input_error")),
                 );
             }
+            if p.skipped > 0 {
+                ui.colored_label(
+                    AMBER,
+                    self.state
+                        .tr("preview_entries_skipped")
+                        .replace("{count}", &p.skipped.to_string()),
+                );
+            }
             if let Some(u) = &p.usage {
                 ui.colored_label(AMBER, self.state.usage_help().unwrap_or_default());
                 ui.weak(u.path.display().to_string());
@@ -1296,7 +1304,9 @@ mod tests {
         drop(tx);
         app.drain();
         assert_eq!(app.state.current_item, "queued");
-        assert!(matches!(app.state.phase, Phase::Failed(_)));
+        let message = app.state.tr("worker_interrupted");
+        assert_ne!(message, "worker_interrupted");
+        assert!(matches!(&app.state.phase, Phase::Failed(m) if *m == message));
         assert!(app.rx.is_none() && app.started.is_none());
     }
 

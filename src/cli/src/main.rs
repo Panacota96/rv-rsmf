@@ -1290,13 +1290,21 @@ fn preview(a: PreviewArgs) -> u8 {
         Ok(o) => o,
         Err(e) => return usage_error(&e),
     };
-    let files: Vec<PathBuf> = match rv_rsmf_core::input::collect(&a.inputs, None, a.recursive) {
+    let mut skipped = 0u64;
+    let scan = rv_rsmf_core::input::collect_with_skips(&a.inputs, None, a.recursive, |_, _| {
+        skipped += 1;
+        Ok(())
+    });
+    let files: Vec<PathBuf> = match scan {
         Ok(items) => items.into_iter().map(|i| i.path).collect(),
         Err(e) => {
             eprintln!("error: {e}");
             return EXIT_ERROR;
         }
     };
+    if skipped > 0 {
+        eprintln!("warning: {skipped} link(s) or special file(s) skipped: not in this preview");
+    }
     let (exports, orphans) = sources::plan_exports(&files, opts.parse.source);
     if exports.is_empty() {
         eprintln!(

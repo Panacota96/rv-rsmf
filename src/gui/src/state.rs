@@ -61,6 +61,8 @@ pub struct PreviewState {
     pub usage: Option<PreflightError>,
     /// The inputs could not be listed (missing path…); the run reports it itself.
     pub input_error: Option<String>,
+    /// Links and special files the folder scan left out: their exports are not in this preview.
+    pub skipped: u64,
 }
 
 impl PreviewState {
@@ -534,7 +536,13 @@ impl GuiState {
 
     fn preview_with(&mut self, trigger: &str) {
         let opts = self.convert_options();
-        let result = match rv_rsmf_core::input::collect(&self.inputs, None, self.recursive) {
+        let mut skipped = 0;
+        let scan =
+            rv_rsmf_core::input::collect_with_skips(&self.inputs, None, self.recursive, |_, _| {
+                skipped += 1;
+                Ok(())
+            });
+        let result = match scan {
             Err(e) => Err(e),
             Ok(items) => {
                 let files: Vec<PathBuf> = items.into_iter().map(|i| i.path).collect();
@@ -559,6 +567,9 @@ impl GuiState {
             }
         };
         self.set_preview(result, trigger);
+        if let Some(p) = &mut self.preview {
+            p.skipped = skipped;
+        }
     }
 
     /// Stores a preview result (separate from `preview` so the rules are testable with any parser).
@@ -1224,6 +1235,33 @@ impl GuiState {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn preview_counts_the_links_it_left_out() {
+        let ev = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        let link = ev.path().join("outside");
+        #[cfg(windows)]
+        assert!(
+            std::process::Command::new("cmd")
+                .args(["/c", "mklink", "/J"])
+                .arg(&link)
+                .arg(outside.path())
+                .status()
+                .unwrap()
+                .success()
+        );
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(outside.path(), &link).unwrap();
+        let mut s = GuiState::default();
+        s.add_input(ev.path().into());
+        s.preview();
+        assert_eq!(s.preview.as_ref().unwrap().skipped, 1);
+        for lang in ["en", "es", "fr"] {
+            s.ui_lang = lang.into();
+            assert!(s.tr("preview_entries_skipped").contains("{count}"));
+        }
+    }
 
     #[test]
     fn at_most_two_and_at_least_one_algorithm() {
