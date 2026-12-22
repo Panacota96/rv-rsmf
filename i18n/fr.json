@@ -1,6 +1,7 @@
 {
   "lang": "fr",
   "labels": {
+    "attachment_link_skipped": "la pièce jointe se trouve derrière un lien qui n’a pas été suivi",
     "title_statistics": "Rapport statistique de l'exécution",
     "title_technical": "Revue technique",
     "title_summary": "Synthèse pour le client",
@@ -197,7 +198,7 @@
     },
     "ATTACHMENT_REFERENCED_NOT_FOUND": {
       "title": "Fichier référencé introuvable",
-      "shows": "%{count} pièce(s) jointe(s) sont citées dans l'export mais le fichier en est absent : %{examples}.",
+      "shows": "%{count} pièce(s) jointe(s) sont introuvables ou accessibles par des liens qui n’ont pas été suivis. Exemples de fichiers concernés : %{examples}.",
       "does_not_prove": "Cela ne montre pas que le fichier a été retiré volontairement ; les exports peuvent être incomplets."
     },
     "TELEGRAM_FILE_NOT_INCLUDED": {

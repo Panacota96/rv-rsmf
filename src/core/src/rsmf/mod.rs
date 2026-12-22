@@ -192,9 +192,14 @@ pub fn slug(display: &str, id: &str) -> String {
 
 fn read_attachment(data: &AttachmentData) -> Result<Option<Vec<u8>>, String> {
     match data {
-        AttachmentData::File { path } => std::fs::read(path)
-            .map(Some)
-            .map_err(|e| format!("{}: {e}", path.display())),
+        AttachmentData::File { path, root } => {
+            let rel = path.strip_prefix(root).map_err(|e| e.to_string())?;
+            let checked = crate::input::export_file(root, rel)
+                .map_err(|err| err.reason(path.display().to_string()))?;
+            std::fs::read(checked)
+                .map(Some)
+                .map_err(|e| format!("{}: {e}", path.display()))
+        }
         AttachmentData::ZipMember { zip, name } => {
             let f = std::fs::File::open(zip).map_err(|e| format!("{}: {e}", zip.display()))?;
             let mut z = zip::ZipArchive::new(f).map_err(|e| format!("{}: {e}", zip.display()))?;
@@ -1389,6 +1394,115 @@ mod tests {
         }
     }
 
+    #[cfg(any(unix, windows))]
+    #[test]
+    fn linked_media_is_missing_in_generated_exports() {
+        use crate::sources::{ExportInput, ParseOptions, parse};
+        use std::fs;
+
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().join("export");
+        let external = d.path().join("external");
+        let link = root.join("photos");
+        fs::create_dir(&root).unwrap();
+        fs::create_dir(&external).unwrap();
+        fs::write(external.join("hidden.jpg"), b"external bytes").unwrap();
+        fs::write(root.join("local.jpg"), b"local bytes").unwrap();
+        #[cfg(windows)]
+        assert!(
+            std::process::Command::new("cmd")
+                .args(["/c", "mklink", "/J"])
+                .arg(&link)
+                .arg(&external)
+                .status()
+                .unwrap()
+                .success()
+        );
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&external, &link).unwrap();
+        // Recheck stored paths at packing time, even if a directory changed after parsing.
+        assert!(
+            read_attachment(&AttachmentData::File {
+                path: link.join("hidden.jpg"),
+                root: root.clone()
+            })
+            .unwrap_err()
+            .contains("link that was not followed")
+        );
+        // The same link is allowed as part of the examiner's chosen path.
+        assert_eq!(
+            crate::input::export_file(&link, Path::new("hidden.jpg")).unwrap(),
+            link.join("hidden.jpg")
+        );
+        let tz: Tz = "UTC".parse().unwrap();
+        for (kind, name, content) in [
+            (
+                SourceKind::Telegram,
+                "result.json",
+                r#"{"name":"Ana","type":"personal_chat","id":42,"messages":[
+                {"id":1,"type":"message","date_unixtime":"1772442000","from":"Ana","from_id":"user1","text":"","photo":"photos/hidden.jpg"},
+                {"id":2,"type":"message","date_unixtime":"1772442060","from":"Ana","from_id":"user1","text":"","photo":"local.jpg"}]}"#,
+            ),
+            (
+                SourceKind::Whatsapp,
+                "_chat.txt",
+                "13/03/2026, 10:00 - Ana: hidden.jpg (file attached)\n13/03/2026, 10:01 - Ana: local.jpg (file attached)\n",
+            ),
+            (
+                SourceKind::Csv,
+                "chat.csv",
+                "timestamp,conversation,sender,body,attachment\n2026-03-13 10:00,g,Ana,a,photos/hidden.jpg\n2026-03-13 10:01,g,Ana,b,local.jpg\n",
+            ),
+        ] {
+            let primary = root.join(name);
+            fs::write(&primary, content).unwrap();
+            let export = ExportInput {
+                kind,
+                // WhatsApp indexes members by basename, including nested media.
+                members: vec![primary.clone(), link.join("hidden.jpg")],
+                primary,
+                root: root.clone(),
+            };
+            let parsed = parse(
+                &export,
+                &ParseOptions {
+                    timezone: Some(tz.clone()),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            assert!(
+                matches!(&parsed.events[0].attachments[0].data,
+                AttachmentData::Missing { reason } if reason.contains("link that was not followed")),
+                "{name}"
+            );
+            assert!(
+                parsed.findings.iter().any(
+                    |f| f.code == "ATTACHMENT_REFERENCED_NOT_FOUND" && f.params["count"] == "1"
+                ),
+                "{name}"
+            );
+            let out = tempfile::tempdir().unwrap();
+            let (written, _) =
+                write_slice(&parsed, &slice(&parsed, &tz)[0], &opts(&tz), out.path()).unwrap();
+            assert_eq!(written.missing_attachments, 1, "{name}");
+            let packed = read_rsmf(&written.path).unwrap();
+            let included = |bytes: &[u8]| {
+                let hash = crate::hash::hash_bytes(bytes, crate::hash::HashAlgo::Sha256);
+                packed.entries.values().any(|v| v == &hash)
+            };
+            assert!(included(b"local bytes"), "{name}");
+            assert!(!included(b"external bytes"), "{name}");
+            assert!(
+                packed
+                    .manifest
+                    .to_string()
+                    .contains("link that was not followed"),
+                "{name}"
+            );
+        }
+    }
+
     #[test]
     fn unreadable_attachment_is_reported_missing_not_fatal() {
         let tz: Tz = "UTC".parse().unwrap();
@@ -1396,6 +1510,7 @@ mod tests {
         p.events[0].attachments.push(Attachment {
             display: "gone.jpg".into(),
             data: AttachmentData::File {
+                root: "/definitely".into(),
                 path: "/definitely/not/here.jpg".into(),
             },
         });

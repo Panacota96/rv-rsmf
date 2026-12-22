@@ -1,6 +1,7 @@
 {
   "lang": "es",
   "labels": {
+    "attachment_link_skipped": "el adjunto está detrás de un enlace que no se siguió",
     "title_statistics": "Informe estadístico de la ejecución",
     "title_technical": "Revisión técnica",
     "title_summary": "Resumen para el cliente",
@@ -197,7 +198,7 @@
     },
     "ATTACHMENT_REFERENCED_NOT_FOUND": {
       "title": "Archivo referenciado no encontrado",
-      "shows": "%{count} adjunto(s) se nombran en la exportación pero el archivo no está: %{examples}.",
+      "shows": "No se localizaron %{count} adjunto(s) o estaban detrás de enlaces que no se siguieron. Ejemplos de archivos afectados incluyen %{examples}.",
       "does_not_prove": "No demuestra que el archivo se eliminara a propósito; las exportaciones pueden estar incompletas."
     },
     "TELEGRAM_FILE_NOT_INCLUDED": {

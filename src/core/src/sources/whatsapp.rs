@@ -246,19 +246,33 @@ enum Media {
 
 impl Media {
     fn find(&self, name: &str) -> Option<AttachmentData> {
-        if name.is_empty() || name.contains(['/', '\\']) || name == "." || name == ".." {
+        if name.is_empty() || name == "." || name == ".." {
             return None;
         }
         match self {
+            Media::Zip { .. } if name.contains(['/', '\\']) => None,
             Media::Zip { zip, entries } => entries.get(name).map(|e| AttachmentData::ZipMember {
                 zip: zip.clone(),
                 name: e.clone(),
             }),
-            Media::Folder { root, members } => members
-                .get(name)
-                .cloned()
-                .or_else(|| Some(root.join(name)).filter(|p| p.is_file()))
-                .map(|path| AttachmentData::File { path }),
+            Media::Folder { root, members } => {
+                let rel = match members.get(name) {
+                    Some(path) => path.strip_prefix(root).ok()?,
+                    None => Path::new(name),
+                };
+                match crate::input::export_file(root, rel) {
+                    Ok(path) if !name.contains(['/', '\\']) => Some(AttachmentData::File {
+                        path,
+                        root: root.clone(),
+                    }),
+                    Err(err @ crate::input::ExportFileError::Link) => {
+                        Some(AttachmentData::Missing {
+                            reason: err.reason(String::new()),
+                        })
+                    }
+                    _ => None,
+                }
+            }
         }
     }
 }
@@ -753,12 +767,14 @@ pub fn parse(export: &ExportInput, opts: &ParseOptions) -> Result<ParsedExport, 
                         .or_else(|| ANDROID_ATTACHMENT.captures(body))
                     {
                         let name = strip_marks(c["n"].trim()).to_string();
-                        let data = media.find(&name).unwrap_or_else(|| {
-                            not_found.push(name.clone());
-                            AttachmentData::Missing {
+                        let data = media
+                            .find(&name)
+                            .unwrap_or_else(|| AttachmentData::Missing {
                                 reason: "named in the export but the file is not in it".into(),
-                            }
-                        });
+                            });
+                        if matches!(data, AttachmentData::Missing { .. }) {
+                            not_found.push(name.clone());
+                        }
                         e.attachments.push(Attachment {
                             display: name,
                             data,
@@ -1240,6 +1256,7 @@ mod tests {
         assert_eq!(
             out.events[0].attachments[0].data,
             AttachmentData::File {
+                root: d.path().to_owned(),
                 path: d.path().join("IMG-1.jpg")
             }
         );

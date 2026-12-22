@@ -812,8 +812,10 @@ impl GuiState {
     /// Rule: with a case folder the output folder is `<case>/runs/<tool>/<RUN-ID>` and cannot be edited.
     pub fn set_case_dir(&mut self, path: &str) {
         let path = path.trim().trim_matches('"').to_string();
-        if self.case_dir != path {
+        if self.case_dir != path && !self.is_running() {
             self.case_dir = path.clone();
+            // The previous case's run must never be shown under the new case.
+            self.clear_run();
             self.note(
                 "ui_case_dir_changed",
                 json!({"path": if path.is_empty() { Value::Null } else { json!(path) }, "role": CASE_ROLE.name()}),
@@ -1037,8 +1039,9 @@ impl GuiState {
         })
     }
 
-    pub fn start(&mut self) {
-        self.phase = Phase::Running;
+    /// Removes everything shown about the last run; its files stay where they were written.
+    fn clear_run(&mut self) {
+        self.phase = Phase::Idle;
         self.progress = Progress::default();
         self.current_item.clear();
         self.warnings.clear();
@@ -1047,6 +1050,11 @@ impl GuiState {
         self.intake_progress = None;
         self.intake_report_dir = None;
         self.conversion = ConversionProgress::default();
+    }
+
+    pub fn start(&mut self) {
+        self.clear_run();
+        self.phase = Phase::Running;
         // Recorded actions now belong to this run's audit log.
         self.ui_actions.clear();
     }
@@ -1235,6 +1243,39 @@ impl GuiState {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn another_case_never_shows_the_previous_run() {
+        let mut s = GuiState::default();
+        s.set_case_dir("case-a");
+        s.start();
+        s.set_case_dir("case-b");
+        assert_eq!(s.case_dir, "case-a", "the case stays while a run is going");
+        s.apply(&Event::EvidenceLinked {
+            index: 0,
+            path: "a.bin".into(),
+            evidence_id: None,
+            status: "verified".into(),
+        });
+        s.apply(&Event::RunFinished {
+            items: 4,
+            bytes: 400,
+            errors: 0,
+            elapsed_ms: 8000,
+            high: 0,
+            medium: 0,
+            low: 0,
+            info: 0,
+            report_dir: "out/reports/R".into(),
+            log_dir: "out/logs/R".into(),
+            cancelled: false,
+        });
+        s.warnings.push("from case A".into());
+        assert!(s.outcome.is_some() && !s.evidence.is_empty());
+        s.set_case_dir("case-b");
+        assert!(s.outcome.is_none() && s.evidence.is_empty() && s.warnings.is_empty());
+        assert!(s.current_item.is_empty() && s.phase == Phase::Idle);
+    }
 
     #[test]
     fn preview_counts_the_links_it_left_out() {

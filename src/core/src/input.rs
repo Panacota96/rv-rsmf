@@ -43,10 +43,15 @@ pub fn collect(
     collect_with_skips(inputs, list_file, recursive, |_, _| Ok(()))
 }
 
+// IsReparseTagNameSurrogate excludes Cloud Files and WOF placeholders.
+fn name_surrogate(tag: u32) -> bool {
+    tag & 0x2000_0000 != 0
+}
+
 // Windows reports both junctions and ordinary symlinks as symlinks.
 // Only the mount-point reparse tag identifies a junction.
 fn skipped_kind(link: bool, tag: u32) -> &'static str {
-    match (link, tag) {
+    match (link || name_surrogate(tag), tag) {
         (_, 0xa0000003) => "junction",
         (true, _) => "symlink",
         _ => "other",
@@ -78,6 +83,61 @@ fn link_tag(path: &Path) -> std::io::Result<u32> {
         return Err(std::io::Error::last_os_error());
     }
     Ok(info.ReparseTag)
+}
+
+#[derive(Debug, PartialEq)]
+pub(crate) enum ExportFileError {
+    Link,
+    Unavailable,
+}
+
+impl ExportFileError {
+    pub(crate) fn reason(self, fallback: String) -> String {
+        match self {
+            // RSMF body annotations use English independently of the report language.
+            Self::Link => crate::i18n::catalog("en").label("attachment_link_skipped"),
+            Self::Unavailable => fallback,
+        }
+    }
+}
+
+/// Inspect each component before descending. The examiner chose the root and its ancestors.
+pub(crate) fn export_file(root: &Path, relative: &Path) -> Result<PathBuf, ExportFileError> {
+    use ExportFileError::{Link, Unavailable};
+    let mut path = root.to_owned();
+    let mut file = false;
+    for component in relative.components() {
+        let name = match component {
+            std::path::Component::CurDir => continue,
+            std::path::Component::Normal(name) => name,
+            _ => return Err(Unavailable),
+        };
+        // A nested Windows drive prefix must not replace the accumulated path on push.
+        if file || Path::new(name).file_name() != Some(name) {
+            return Err(Unavailable);
+        }
+        path.push(name);
+        let meta = std::fs::symlink_metadata(&path).map_err(|_| Unavailable)?;
+        if meta.file_type().is_symlink() {
+            return Err(Link);
+        }
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::MetadataExt;
+            use windows_sys::Win32::Storage::FileSystem::FILE_ATTRIBUTE_REPARSE_POINT;
+            if meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+                let tag = link_tag(&path).map_err(|_| Unavailable)?;
+                if name_surrogate(tag) {
+                    return Err(Link);
+                }
+            }
+        }
+        file = meta.is_file();
+        if !file && !meta.is_dir() {
+            return Err(Unavailable);
+        }
+    }
+    file.then_some(path).ok_or(Unavailable)
 }
 
 /// As [`collect`], but calls `skipped` with every link or special file a folder scan leaves out.
@@ -159,6 +219,9 @@ mod tests {
         assert_eq!(skipped_kind(true, 0xa0000003), "junction");
         assert_eq!(skipped_kind(true, 0xa000000c), "symlink");
         assert_eq!(skipped_kind(true, 0), "symlink");
+        assert_eq!(skipped_kind(false, 0xa000001d), "symlink");
+        assert_eq!(skipped_kind(false, 0x9000001a), "other"); // Cloud
+        assert_eq!(skipped_kind(false, 0x80000017), "other"); // WOF
         assert_eq!(skipped_kind(false, 0), "other");
     }
     #[test]

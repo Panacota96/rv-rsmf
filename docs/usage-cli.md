@@ -108,7 +108,10 @@ Options:
           File or folder to review. Repeat for several.
           
           Folders are reviewed one level deep unless --recursive is given.
-          Links and junctions are never followed. Each skipped link or special file is logged
+          Links and junctions inside a scanned folder are never followed, including for
+          attachments and sibling CSV mappings. Paths you supply are opened as given.
+          Parent directories may contain links. An input that is itself a link is rejected.
+          Each link or special file skipped during scanning is logged
           in audit.jsonl and counted in the warning and statistics report.
           Default: none (required unless --input-list, --case-dir or --evidence is given).
           Example: --input D:\evidence --input E:\phone-export\chat.txt

@@ -1,6 +1,7 @@
 {
   "lang": "en",
   "labels": {
+    "attachment_link_skipped": "attachment is behind a link that was not followed",
     "title_statistics": "Run statistics report",
     "title_technical": "Technical review",
     "title_summary": "Customer summary",
@@ -197,7 +198,7 @@
     },
     "ATTACHMENT_REFERENCED_NOT_FOUND": {
       "title": "Referenced file not found",
-      "shows": "%{count} attachment(s) are named in the export but the file is not in it: %{examples}.",
+      "shows": "%{count} referenced attachment(s) could not be located or were behind links that were not followed. Examples include %{examples}.",
       "does_not_prove": "It does not show that the file was removed on purpose; exports can be incomplete."
     },
     "TELEGRAM_FILE_NOT_INCLUDED": {

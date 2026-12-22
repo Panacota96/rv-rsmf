@@ -136,7 +136,11 @@ pub enum Direction {
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum AttachmentData {
     /// A file on disk (unzipped export, Telegram media folder).
-    File { path: PathBuf },
+    File {
+        path: PathBuf,
+        #[serde(skip)]
+        root: PathBuf,
+    },
     /// A member of a zip export (WhatsApp .zip).
     ZipMember { zip: PathBuf, name: String },
     /// Bytes already in memory (Teams .msg attachment streams).
