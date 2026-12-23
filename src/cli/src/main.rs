@@ -384,7 +384,12 @@ enum ProgressMode {
 struct ScanArgs {
     /// File or folder to review. Repeat for several.
     ///
-    /// Folders are reviewed one level deep unless --recursive is given. Symbolic links are not followed.
+    /// Folders are reviewed one level deep unless --recursive is given.
+    /// Links and junctions inside a scanned folder are never followed, including for
+    /// attachments and sibling CSV mappings. Paths you supply are opened as given.
+    /// Parent directories may contain links. An input that is itself a link is rejected.
+    /// Each link or special file skipped during scanning is logged
+    /// in audit.jsonl and counted in the warning and statistics report.
     /// Default: none (required unless --input-list, --case-dir or --evidence is given).
     /// Example: --input D:\evidence --input E:\phone-export\chat.txt
     #[arg(
@@ -887,6 +892,16 @@ fn scan(a: ScanArgs) -> u8 {
     // A closed stdout (e.g. `| head`) must never abort a forensic run half-way: stop printing, keep working.
     let mut stdout_open = true;
     let mut sink = |e: &Event| {
+        if let Event::InputEntriesSkipped { count, .. } = e {
+            let warning = rv_rsmf_core::i18n::catalog(&cfg.langs[0])
+                .label("input_entries_skipped")
+                .replace("{count}", &count.to_string());
+            if let Some(b) = &bar {
+                b.suspend(|| eprintln!("{warning}"));
+            } else {
+                eprintln!("{warning}");
+            }
+        }
         if jsonl && stdout_open {
             let mut out = std::io::stdout().lock();
             stdout_open = writeln!(out, "{}", serde_json::to_string(e).unwrap_or_default())
@@ -1278,13 +1293,21 @@ fn preview(a: PreviewArgs) -> u8 {
         Ok(o) => o,
         Err(e) => return usage_error(&e),
     };
-    let files: Vec<PathBuf> = match rv_rsmf_core::input::collect(&a.inputs, None, a.recursive) {
+    let mut skipped = 0u64;
+    let scan = rv_rsmf_core::input::collect_with_skips(&a.inputs, None, a.recursive, |_, _| {
+        skipped += 1;
+        Ok(())
+    });
+    let files: Vec<PathBuf> = match scan {
         Ok(items) => items.into_iter().map(|i| i.path).collect(),
         Err(e) => {
             eprintln!("error: {e}");
             return EXIT_ERROR;
         }
     };
+    if skipped > 0 {
+        eprintln!("warning: {skipped} link(s) or special file(s) skipped: not in this preview");
+    }
     let (exports, orphans) = sources::plan_exports(&files, opts.parse.source);
     if exports.is_empty() {
         eprintln!(

@@ -122,27 +122,23 @@ fn media(export: &ExportInput, path: &str, display: String, t: &mut Tally) -> At
         && rel
             .components()
             .all(|c| matches!(c, Component::Normal(_) | Component::CurDir));
-    let full = export.root.join(rel);
-    if safe && full.is_file() {
-        let member = export.members.iter().find(|m| **m == full).cloned();
-        return Attachment {
-            display,
-            data: AttachmentData::File {
-                path: member.unwrap_or(full),
-            },
-        };
-    }
-    t.not_found.push(path.to_string());
-    Attachment {
-        display,
-        data: AttachmentData::Missing {
-            reason: if safe {
-                "named in the export but the file is not in it".into()
-            } else {
-                "path points outside the export folder".into()
-            },
+    let data = match crate::input::export_file(&export.root, rel) {
+        Ok(path) => AttachmentData::File {
+            path,
+            root: export.root.clone(),
         },
-    }
+        Err(err) => {
+            t.not_found.push(path.to_string());
+            AttachmentData::Missing {
+                reason: err.reason(if safe {
+                    "named in the export but the file is not in it".into()
+                } else {
+                    "path points outside the export folder".into()
+                }),
+            }
+        }
+    };
+    Attachment { display, data }
 }
 
 fn base_name(p: &str) -> String {
@@ -516,12 +512,11 @@ pub fn parse(export: &ExportInput, opts: &ParseOptions) -> Result<ParsedExport, 
                     if key == "file"
                         && !usable
                         && let Some(th) = m["thumbnail"].as_str().filter(|t| !is_placeholder(t))
+                        && crate::input::export_file(&export.root, Path::new(th))
+                            != Err(crate::input::ExportFileError::Unavailable)
                     {
-                        let full = export.root.join(th);
-                        if full.is_file() {
-                            e.attachments
-                                .push(media(export, th, base_name(th), &mut tally));
-                        }
+                        e.attachments
+                            .push(media(export, th, base_name(th), &mut tally));
                     }
                 }
             }

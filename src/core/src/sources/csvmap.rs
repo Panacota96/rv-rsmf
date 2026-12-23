@@ -738,16 +738,34 @@ pub fn sibling_mapping(csv: &Path) -> std::path::PathBuf {
     csv.with_file_name(format!("{stem}.map.toml"))
 }
 
+/// The mapping beside the CSV, if any. One behind a link is not followed, and not ignored either: reading the
+/// columns with another mapping must be the examiner's choice.
+fn available_sibling(export: &ExportInput) -> Result<Option<std::path::PathBuf>, ParseError> {
+    let path = sibling_mapping(&export.primary);
+    let Ok(rel) = path.strip_prefix(&export.root) else {
+        return Ok(None);
+    };
+    match crate::input::export_file(&export.root, rel) {
+        Ok(p) => Ok(Some(p)),
+        Err(crate::input::ExportFileError::Link) => Err(ParseError::NeedsMapping(format!(
+            "mapping {} is a link and was not followed; choose the mapping file itself (--csv-map)",
+            path.display()
+        ))),
+        Err(crate::input::ExportFileError::Unavailable) => Ok(None),
+    }
+}
+
 /// Loads the mapping: `--csv-map`, else a sibling `<csv stem>.map.toml`, else the built-in profile.
 fn load_mapping(
     export: &ExportInput,
     opts: &ParseOptions,
 ) -> Result<(Mapping, MappingSource), ParseError> {
-    let sibling = sibling_mapping(&export.primary);
     let src = match &opts.csv_map {
         Some(p) => MappingSource::Option(p.clone()),
-        None if sibling.is_file() => MappingSource::Sibling(sibling),
-        None => MappingSource::Profile(opts.csv_profile),
+        None => available_sibling(export)?.map_or(
+            MappingSource::Profile(opts.csv_profile),
+            MappingSource::Sibling,
+        ),
     };
     match &src {
         MappingSource::Option(path) | MappingSource::Sibling(path) => {
@@ -782,7 +800,7 @@ pub fn parse(export: &ExportInput, opts: &ParseOptions) -> Result<ParsedExport, 
     let first = parse_with(export, opts);
     let auto = opts.csv_map.is_none()
         && opts.csv_profile == super::CsvProfile::Generic
-        && !sibling_mapping(&export.primary).is_file();
+        && matches!(available_sibling(export), Ok(None));
     match first {
         Err(ParseError::NeedsMapping(m)) if auto => {
             for p in [
@@ -1210,16 +1228,19 @@ fn parse_with(export: &ExportInput, opts: &ParseOptions) -> Result<ParsedExport,
                 || rel
                     .components()
                     .any(|c| !matches!(c, Component::Normal(_) | Component::CurDir));
-            let full = export.root.join(rel);
             let data = if outside {
                 AttachmentData::Missing {
                     reason: format!("path outside the export folder: {a}"),
                 }
-            } else if full.is_file() {
-                AttachmentData::File { path: full }
             } else {
-                AttachmentData::Missing {
-                    reason: format!("not found next to the CSV: {a}"),
+                match crate::input::export_file(&export.root, rel) {
+                    Ok(path) => AttachmentData::File {
+                        path,
+                        root: export.root.clone(),
+                    },
+                    Err(err) => AttachmentData::Missing {
+                        reason: err.reason(format!("not found next to the CSV: {a}")),
+                    },
                 }
             };
             if matches!(data, AttachmentData::Missing { .. }) {
@@ -1378,14 +1399,51 @@ fn is_truthy(map: &Mapping, v: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::SourceKind;
+
+    #[test]
+    fn a_linked_sibling_mapping_is_refused_not_ignored() {
+        let d = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        let primary = d.path().join("chat.csv");
+        std::fs::write(
+            &primary,
+            "timestamp,conversation,sender,body\n2026-03-13 10:00,g,Ana,a\n",
+        )
+        .unwrap();
+        let link = d.path().join("chat.map.toml");
+        // A junction needs no privilege on Windows; what matters is that the name is a link.
+        #[cfg(windows)]
+        assert!(
+            std::process::Command::new("cmd")
+                .args(["/c", "mklink", "/J"])
+                .arg(&link)
+                .arg(outside.path())
+                .status()
+                .unwrap()
+                .success()
+        );
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(outside.path(), &link).unwrap();
+        let export = ExportInput {
+            kind: crate::sources::SourceKind::Csv,
+            members: vec![primary.clone()],
+            primary,
+            root: d.path().into(),
+        };
+        let opts = ParseOptions {
+            timezone: Some("UTC".parse().unwrap()),
+            ..Default::default()
+        };
+        assert!(matches!(parse(&export, &opts),
+            Err(ParseError::NeedsMapping(m)) if m.contains("was not followed")));
+    }
     use crate::sources::CsvProfile;
 
     fn export_of(dir: &Path, name: &str, bytes: &[u8]) -> ExportInput {
         let p = dir.join(name);
         std::fs::write(&p, bytes).unwrap();
         ExportInput {
-            kind: SourceKind::Csv,
+            kind: crate::sources::SourceKind::Csv,
             primary: p.clone(),
             root: dir.to_path_buf(),
             members: vec![p],

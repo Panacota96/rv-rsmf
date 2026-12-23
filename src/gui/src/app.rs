@@ -37,6 +37,8 @@ pub struct HashInvApp {
     state: GuiState,
     help: Help,
     rx: Option<Receiver<Msg>>,
+    /// `RunFinished`, held back until the worker's result arrives: the window stays locked until then.
+    final_event: Option<Event>,
     cancel: Arc<AtomicBool>,
     started: Option<Instant>,
     notice: Option<String>,
@@ -80,6 +82,7 @@ impl HashInvApp {
                 crate::help_fields::SCREENS,
             ),
             rx: None,
+            final_event: None,
             cancel: Arc::new(AtomicBool::new(false)),
             started: None,
             notice: None,
@@ -122,7 +125,17 @@ impl HashInvApp {
         app
     }
 
+    /// Applies the case folder field. A notice about the previous case goes with it.
+    fn change_case(&mut self) {
+        let before = self.state.case_dir.clone();
+        self.state.set_case_dir(&self.case_entry.clone());
+        if self.state.case_dir != before {
+            self.notice = None;
+        }
+    }
+
     fn start(&mut self, ctx: &egui::Context) {
+        self.change_case();
         // Rule (state.rs): exports are previewed with the current settings; a usage problem stops here.
         if let Err(e) = self.state.check_exports() {
             self.notice = Some(e);
@@ -159,8 +172,28 @@ impl HashInvApp {
     fn drain(&mut self) {
         let Some(rx) = &self.rx else { return };
         let mut finished = false;
-        while let Ok(m) = rx.try_recv() {
+        loop {
+            let m = match rx.try_recv() {
+                Ok(m) => m,
+                Err(std::sync::mpsc::TryRecvError::Empty) => break,
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    if let Some(e) = self.final_event.take() {
+                        self.state.apply(&e);
+                    }
+                    if !finished {
+                        self.state.fail(self.state.tr("worker_interrupted"));
+                        finished = true;
+                    }
+                    break;
+                }
+            };
+            if matches!(m, Msg::Done(_))
+                && let Some(e) = self.final_event.take()
+            {
+                self.state.apply(&e);
+            }
             match m {
+                Msg::Event(e @ Event::RunFinished { .. }) => self.final_event = Some(e),
                 Msg::Event(e) => {
                     if let Event::Timestamp { status, reason, .. } = &e
                         && status != "ok"
@@ -184,6 +217,14 @@ impl HashInvApp {
         if finished {
             self.rx = None;
             self.started = None;
+            // Files can be dropped again: the refusal no longer applies.
+            if self.notice.as_ref().is_some_and(|n| {
+                ["en", "es", "fr"]
+                    .iter()
+                    .any(|l| *n == rv_rsmf_core::i18n::catalog(l).ui("drop_ignored_running"))
+            }) {
+                self.notice = None;
+            }
         }
     }
 
@@ -340,7 +381,10 @@ impl HashInvApp {
                     .collect()
             });
             for p in dropped {
-                self.state.add_input(p);
+                if !self.state.add_input(p) {
+                    self.notice = Some(self.state.tr("drop_ignored_running"));
+                    break;
+                }
             }
             let mut remove = None;
             egui::ScrollArea::vertical()
@@ -378,8 +422,7 @@ impl HashInvApp {
                 );
                 let r = self.help.field_tip(r, "main", "case_dir");
                 if r.lost_focus() {
-                    let entry = self.case_entry.clone();
-                    self.state.set_case_dir(&entry);
+                    self.change_case();
                 }
                 #[cfg(windows)]
                 {
@@ -388,8 +431,7 @@ impl HashInvApp {
                         && let Some(d) = rfd::FileDialog::new().pick_folder()
                     {
                         self.case_entry = d.display().to_string();
-                        let entry = self.case_entry.clone();
-                        self.state.set_case_dir(&entry);
+                        self.change_case();
                     }
                 }
             });
@@ -696,6 +738,14 @@ impl HashInvApp {
                 ui.colored_label(
                     AMBER,
                     format!("{}: {e}", self.state.tr("preview_input_error")),
+                );
+            }
+            if p.skipped > 0 {
+                ui.colored_label(
+                    AMBER,
+                    self.state
+                        .tr("preview_entries_skipped")
+                        .replace("{count}", &p.skipped.to_string()),
                 );
             }
             if let Some(u) = &p.usage {
@@ -1169,6 +1219,7 @@ impl HashInvApp {
                 self.help.field_label("main", "warnings"),
                 self.state.warnings.len()
             ))
+            .default_open(true)
             .show(ui, |ui| {
                 for w in &self.state.warnings {
                     ui.label(w);
@@ -1221,7 +1272,11 @@ impl HashInvApp {
         }
         self.help.set_lang(&self.state.ui_lang);
         self.drain();
-        if self.state.is_running() {
+        if self.state.clear_stale_run() {
+            self.notice = None;
+        }
+        if self.rx.is_some() {
+            // Keep polling through RunFinished until Done or disconnect.
             // Keep the elapsed timer moving even when no event arrives (large files).
             ui.ctx().request_repaint_after(Duration::from_millis(200));
         }
@@ -1253,6 +1308,133 @@ impl eframe::App for HashInvApp {
 mod tests {
     use super::*;
     use crate::launch::parse_launch_args;
+
+    #[test]
+    fn the_window_stays_locked_until_the_result_arrives() {
+        for delivered in [true, false] {
+            let mut app = HashInvApp::new();
+            app.state.phase = crate::state::Phase::Running;
+            let (tx, rx) = channel();
+            app.rx = Some(rx);
+            tx.send(Msg::Event(Event::RunFinished {
+                items: 4,
+                bytes: 400,
+                errors: 0,
+                elapsed_ms: 8000,
+                high: 0,
+                medium: 0,
+                low: 0,
+                info: 0,
+                report_dir: "out/reports/R".into(),
+                log_dir: "out/logs/R".into(),
+                cancelled: false,
+            }))
+            .unwrap();
+            app.drain();
+            assert!(app.state.is_running() && !app.state.can_start() && app.rx.is_some());
+            if delivered {
+                tx.send(Msg::Done(Ok(RunSummary::default()))).unwrap();
+            }
+            drop(tx);
+            app.drain();
+            assert!(!app.state.is_running() && app.rx.is_none());
+            assert_eq!(
+                matches!(app.state.phase, crate::state::Phase::Failed(_)),
+                !delivered
+            );
+        }
+    }
+
+    #[test]
+    fn silent_disconnect_drains_then_fails() {
+        let mut app = HashInvApp::new();
+        app.state.start();
+        app.started = Some(Instant::now());
+        let (tx, rx) = channel();
+        app.rx = Some(rx);
+        app.drain();
+        assert!(app.state.is_running());
+        tx.send(Msg::Event(Event::ItemStarted {
+            index: 1,
+            path: "queued".into(),
+            size: 1,
+        }))
+        .unwrap();
+        drop(tx);
+        app.drain();
+        assert_eq!(app.state.current_item, "queued");
+        let message = app.state.tr("worker_interrupted");
+        assert_ne!(message, "worker_interrupted");
+        assert!(matches!(&app.state.phase, Phase::Failed(m) if *m == message));
+        assert!(app.rx.is_none() && app.started.is_none());
+    }
+
+    #[test]
+    fn done_before_disconnect_keeps_results() {
+        let mut app = HashInvApp::new();
+        app.state.start();
+        let (tx, rx) = channel();
+        app.rx = Some(rx);
+        tx.send(Msg::Event(Event::InputEntriesSkipped {
+            count: 5,
+            examples: vec!["one".into(), "two".into(), "three".into()],
+        }))
+        .unwrap();
+        tx.send(Msg::Done(Ok(RunSummary {
+            run_id: "completed".into(),
+            ..Default::default()
+        })))
+        .unwrap();
+        drop(tx);
+        app.drain();
+        assert!(app.rx.is_none());
+        assert!(!matches!(app.state.phase, Phase::Failed(_)));
+        assert_eq!(app.state.warnings.len(), 1);
+    }
+
+    #[test]
+    fn regression_window_drop_idle_and_running() {
+        #[derive(Debug)]
+        struct DropFile(PathBuf);
+        impl egui::DroppedFile for DropFile {
+            fn path(&self) -> &std::path::Path {
+                &self.0
+            }
+
+            fn bytes(&self) -> Result<Vec<u8>, String> {
+                unreachable!("evidence drops use only the path")
+            }
+        }
+
+        for lang in ["en", "es", "fr"] {
+            let mut app = HashInvApp::new();
+            app.state.ui_lang = lang.into();
+            let ctx = egui::Context::default();
+            let drop_file = |app: &mut HashInvApp, path: &str| {
+                let raw = egui::RawInput {
+                    dropped_files: vec![std::sync::Arc::new(DropFile(path.into()))],
+                    ..Default::default()
+                };
+                let mut out = ctx.run_ui(raw, |ui| app.draw(ui));
+                out.textures_delta.clear();
+            };
+            drop_file(&mut app, "idle.jpg");
+            assert_eq!(app.state.inputs, [PathBuf::from("idle.jpg")]);
+            app.state.phase = crate::state::Phase::Running;
+            drop_file(&mut app, "running.jpg");
+            assert_eq!(app.state.inputs, [PathBuf::from("idle.jpg")]);
+            let message = app.state.tr("drop_ignored_running");
+            assert_ne!(message, "drop_ignored_running");
+            assert_eq!(app.notice.as_ref(), Some(&message));
+            // The refusal disappears with the run, also when the language changed meanwhile.
+            app.state.ui_lang = if lang == "en" { "fr" } else { "en" }.into();
+            let (tx, rx) = channel();
+            app.rx = Some(rx);
+            tx.send(Msg::Done(Err("stopped".into()))).unwrap();
+            app.drain();
+            assert_eq!(app.notice, None);
+        }
+    }
 
     #[test]
     fn registry_matches_widgets_across_conversion_states() {

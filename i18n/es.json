@@ -1,6 +1,7 @@
 {
   "lang": "es",
   "labels": {
+    "attachment_link_skipped": "el adjunto está detrás de un enlace que no se siguió",
     "title_statistics": "Informe estadístico de la ejecución",
     "title_technical": "Revisión técnica",
     "title_summary": "Resumen para el cliente",
@@ -44,6 +45,7 @@
     "page": "Página",
     "of": "de",
     "generated_by": "Generado por",
+    "input_entries_skipped": "Aviso. Enlaces y archivos especiales omitidos ({count}). Consulte audit.jsonl.",
     "cancelled_note": "El usuario canceló la ejecución; solo se informan los elementos procesados antes de la cancelación.",
     "none": "Ninguno",
     "unknown": "desconocido",
@@ -196,7 +198,7 @@
     },
     "ATTACHMENT_REFERENCED_NOT_FOUND": {
       "title": "Archivo referenciado no encontrado",
-      "shows": "%{count} adjunto(s) se nombran en la exportación pero el archivo no está: %{examples}.",
+      "shows": "No se localizaron %{count} adjunto(s) o estaban detrás de enlaces que no se siguieron. Ejemplos de archivos afectados incluyen %{examples}.",
       "does_not_prove": "No demuestra que el archivo se eliminara a propósito; las exportaciones pueden estar incompletas."
     },
     "TELEGRAM_FILE_NOT_INCLUDED": {
@@ -341,6 +343,8 @@
     "sign_pass": "Contraseña del certificado",
     "start": "Iniciar revisión",
     "cancel": "Cancelar",
+    "drop_ignored_running": "Se ignoró lo que soltó porque hay una ejecución en curso.",
+    "preview_entries_skipped": "Enlaces y archivos especiales omitidos ({count}): esta vista previa no los incluye.",
     "cancelling": "Cancelando: se termina el archivo actual y se escriben informes parciales…",
     "files": "archivos",
     "elapsed": "Tiempo transcurrido",
@@ -353,6 +357,7 @@
     "findings": "hallazgos",
     "open_report": "Abrir informe",
     "open_logs": "Abrir carpeta de logs",
+    "worker_interrupted": "El proceso se detuvo de forma inesperada. La carpeta de la ejecución está incompleta.",
     "warnings": "Advertencias",
     "lang_all": "Los tres (EN + ES + FR)",
     "case_dir": "Carpeta del caso",
@@ -452,6 +457,7 @@
       "guide": "Guía completa (español)",
       "guide_file": "quick-guide.es.md",
       "guide_open": "Abrir la guía",
+      "guide_launch_failed": "No se pudo iniciar el visor de la guía.",
       "guide_missing": "No se encuentra junto a este programa (copia portátil o compilación de desarrollo): vea docs/quick-guide.es.md en el zip de la versión o en el repositorio.",
       "escape": "La tecla Escape también cierra este panel."
     },
@@ -690,7 +696,7 @@
         },
         "tsa": {
           "meaning": "Solicita un sello de tiempo RFC 3161 para la última huella de la cadena de auditoría. El sello se aplica a la huella registrada y no permite establecer cuándo se enviaron los mensajes ni si son auténticos.",
-          "input": "Marque la casilla para solicitar un sello de tiempo. Desmárquela para trabajar sin conexión y sin enviar una solicitud a la autoridad de sellado de tiempo.",
+          "input": "Marque la casilla para solicitar un sello de tiempo. Desmárquela para trabajar sin conexión y sin enviar una solicitud a la autoridad de sellado de tiempo. Para evitar también la búsqueda de actualizaciones, defina RV_NO_UPDATE_CHECK=1 antes de iniciar la aplicación.",
           "required": "no",
           "default": "Activado"
         },
@@ -701,7 +707,7 @@
           "default": "http://timestamp.digicert.com"
         },
         "sign_cert": {
-          "meaning": "Proporciona el archivo PKCS#12 que se usa para firmar los PDF generados. La firma se aplica al PDF y no permite establecer la veracidad de los hallazgos que contiene.",
+          "meaning": "Proporciona el archivo PKCS#12 que se usa para firmar los PDF generados. La firma se aplica al PDF y no permite establecer la veracidad de los hallazgos que contiene. El archivo debe contener una clave privada RSA.",
           "input": "Escriba la ruta de un archivo .p12 o .pfx existente.",
           "required": "no",
           "default": "Vacío (firma de PDF desactivada)",
@@ -755,7 +761,7 @@
         },
         "warnings": {
           "meaning": "Expande o contrae las advertencias recopiladas durante el procesamiento. Las advertencias describen problemas que encontró la herramienta y no permiten establecer si el contenido del chat es verídico.",
-          "input": "Haga clic en el encabezado de advertencias cuando aparezca. Se muestra contraído por defecto.",
+          "input": "Haga clic en el encabezado de advertencias cuando aparezca. Se muestra desplegado por defecto.",
           "required": "button"
         }
       }

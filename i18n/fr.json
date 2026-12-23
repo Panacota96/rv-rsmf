@@ -1,6 +1,7 @@
 {
   "lang": "fr",
   "labels": {
+    "attachment_link_skipped": "la pièce jointe se trouve derrière un lien qui n’a pas été suivi",
     "title_statistics": "Rapport statistique de l'exécution",
     "title_technical": "Revue technique",
     "title_summary": "Synthèse pour le client",
@@ -44,6 +45,7 @@
     "page": "Page",
     "of": "sur",
     "generated_by": "Généré par",
+    "input_entries_skipped": "Attention ! Liens et fichiers spéciaux ignorés ({count}). Voir audit.jsonl.",
     "cancelled_note": "L'exécution a été annulée par l'utilisateur ; seuls les éléments traités avant l'annulation sont rapportés.",
     "none": "Aucun",
     "unknown": "inconnu",
@@ -196,7 +198,7 @@
     },
     "ATTACHMENT_REFERENCED_NOT_FOUND": {
       "title": "Fichier référencé introuvable",
-      "shows": "%{count} pièce(s) jointe(s) sont citées dans l'export mais le fichier en est absent : %{examples}.",
+      "shows": "%{count} pièce(s) jointe(s) sont introuvables ou accessibles par des liens qui n’ont pas été suivis. Exemples de fichiers concernés : %{examples}.",
       "does_not_prove": "Cela ne montre pas que le fichier a été retiré volontairement ; les exports peuvent être incomplets."
     },
     "TELEGRAM_FILE_NOT_INCLUDED": {
@@ -341,6 +343,8 @@
     "sign_pass": "Mot de passe du certificat",
     "start": "Lancer l'analyse",
     "cancel": "Annuler",
+    "drop_ignored_running": "Dépôt ignoré : une exécution est en cours.",
+    "preview_entries_skipped": "Liens et fichiers spéciaux ignorés ({count}) : cet aperçu ne les inclut pas.",
     "cancelling": "Annulation : fin du fichier en cours, puis écriture des rapports partiels…",
     "files": "fichiers",
     "elapsed": "Temps écoulé",
@@ -353,6 +357,7 @@
     "findings": "constatations",
     "open_report": "Ouvrir le rapport",
     "open_logs": "Ouvrir le dossier des journaux",
+    "worker_interrupted": "Le traitement s’est arrêté de manière inattendue. Le dossier d’exécution est incomplet.",
     "warnings": "Avertissements",
     "lang_all": "Les trois (EN + ES + FR)",
     "case_dir": "Dossier de l'affaire",
@@ -452,6 +457,7 @@
       "guide": "Guide complet (français)",
       "guide_file": "quick-guide.fr.md",
       "guide_open": "Ouvrir le guide",
+      "guide_launch_failed": "Impossible de lancer le lecteur du guide.",
       "guide_missing": "Introuvable à côté de ce programme (copie portable ou version de développement) : voir docs/quick-guide.fr.md dans le zip de la version ou le dépôt.",
       "escape": "La touche Échap ferme aussi ce panneau."
     },
@@ -690,7 +696,7 @@
         },
         "tsa": {
           "meaning": "Demande un horodatage RFC 3161 pour la dernière empreinte de la chaîne d'audit. Il porte sur l'empreinte consignée et ne permet d'établir ni la date d'envoi des messages ni leur authenticité.",
-          "input": "Cochez la case pour demander un horodatage. Décochez-la pour travailler hors ligne sans solliciter l'autorité d'horodatage.",
+          "input": "Cochez la case pour demander un horodatage. Décochez-la pour travailler hors ligne sans solliciter l'autorité d'horodatage. Pour éviter aussi la recherche de mises à jour, définissez RV_NO_UPDATE_CHECK=1 avant de lancer l'application.",
           "required": "no",
           "default": "Activé"
         },
@@ -701,7 +707,7 @@
           "default": "http://timestamp.digicert.com"
         },
         "sign_cert": {
-          "meaning": "Fournit le fichier PKCS#12 utilisé pour signer les PDF générés. La signature porte sur le PDF et ne permet pas d'établir la véracité des constats qu'il contient.",
+          "meaning": "Fournit le fichier PKCS#12 utilisé pour signer les PDF générés. La signature porte sur le PDF et ne permet pas d'établir la véracité des constats qu'il contient. Le fichier doit contenir une clé privée RSA.",
           "input": "Saisissez le chemin d'un fichier .p12 ou .pfx existant.",
           "required": "no",
           "default": "Vide (signature des PDF désactivée)",
@@ -755,7 +761,7 @@
         },
         "warnings": {
           "meaning": "Déplie ou replie les avertissements recueillis pendant le traitement. Ils décrivent les problèmes rencontrés par l'outil et ne permettent pas d'établir la véracité du contenu des conversations.",
-          "input": "Cliquez sur l'en-tête des avertissements lorsqu'il apparaît. Il est replié par défaut.",
+          "input": "Cliquez sur l'en-tête des avertissements lorsqu'il apparaît. Il est déplié par défaut.",
           "required": "button"
         }
       }
