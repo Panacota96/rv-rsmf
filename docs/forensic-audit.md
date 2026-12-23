@@ -228,6 +228,8 @@ flowchart LR
 - Links and junctions inside a scanned folder are never followed, including when resolving
   attachments and sibling CSV mappings (a CSV whose sibling mapping is a link is refused until a mapping is chosen). An examiner-supplied path is opened as given.
   Its parent directories may contain links. Intake rejects an input that is itself a link.
+  Checking a path and opening it are separate steps, so evidence that another program can change during the run is
+  not covered: work on a write-protected copy.
   Each entry skipped during scanning produces an
   `input_entry_skipped` audit record with `path` and `kind` (`symlink`, `junction` or `other`).
   The `input_entries_skipped` progress event carries the count and up to three examples.
