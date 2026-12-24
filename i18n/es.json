@@ -435,6 +435,7 @@
     "intake_hint": "(inventario de hashes y registro de evidencias por la herramienta de ingreso)",
     "intake_not_found": "rv-hashinv no encontrado (pase el ratón para ver detalles)",
     "intake_progress": "Ingreso (RV HashInv)",
+    "intake_findings": "Registro con RV HashInv: {high} · {medium} · errores {errors}. Abra el informe de hashes.",
     "open_hash_report": "Abrir informe de hashes",
     "release_link": "Abrir página de la versión",
     "remove_mark": "x",

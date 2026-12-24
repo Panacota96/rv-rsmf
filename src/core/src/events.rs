@@ -83,6 +83,9 @@ pub enum Event {
         exit_code: i32,
         items: u64,
         errors: u64,
+        /// Findings of the intake by severity: they are in its own report, not in this run's.
+        high: u64,
+        medium: u64,
         report_dir: Option<String>,
     },
     /// A chat export starts converting (its primary file's item index).

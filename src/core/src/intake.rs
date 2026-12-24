@@ -50,6 +50,8 @@ pub struct IntakeOutcome {
     pub exit_code: i32,
     pub items: u64,
     pub errors: u64,
+    pub high: u64,
+    pub medium: u64,
     pub report_dir: Option<String>,
 }
 
@@ -230,6 +232,8 @@ pub fn audit_details(tool: &IntakeTool, args: &[String], outcome: &IntakeOutcome
         "run_id": outcome.run_id,
         "items": outcome.items,
         "errors": outcome.errors,
+        "high": outcome.high,
+        "medium": outcome.medium,
         "report_dir": outcome.report_dir,
     })
 }
@@ -307,6 +311,8 @@ pub fn run_intake(
         exit_code: outcome.exit_code,
         items: outcome.items,
         errors: outcome.errors,
+        high: outcome.high,
+        medium: outcome.medium,
         report_dir: outcome.report_dir.clone(),
     });
     if cancelled {
@@ -343,6 +349,8 @@ fn forward(line: &str, outcome: &mut IntakeOutcome, sink: &mut dyn FnMut(&Event)
         Some("run_finished") => {
             outcome.items = n("items");
             outcome.errors = n("errors");
+            outcome.high = n("high");
+            outcome.medium = n("medium");
             outcome.report_dir = v["report_dir"].as_str().map(str::to_string);
         }
         _ => {}

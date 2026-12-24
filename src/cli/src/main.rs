@@ -939,8 +939,9 @@ fn scan(a: ScanArgs) -> u8 {
                 Event::IntakeProgress { done, total, .. } => {
                     b.set_message(format!("intake {}/{} files", done, total))
                 }
-                Event::IntakeFinished { run_id, exit_code, items, report_dir, .. } => b.println(format!(
-                    "intake: rv-hashinv run {run_id} finished (exit {exit_code}, {items} files); hash reports: {}",
+                Event::IntakeFinished { run_id, exit_code, items, errors, high, medium, report_dir } => b.println(format!(
+                    "intake: rv-hashinv run {run_id} finished (exit {exit_code}, {items} files, {errors} errors, \
+                     findings: high {high}, medium {medium}); hash reports: {}",
                     report_dir.as_deref().unwrap_or("-")
                 )),
                 Event::ExportStarted { path, source, .. } => {

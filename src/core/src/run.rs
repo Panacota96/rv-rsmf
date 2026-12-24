@@ -1106,7 +1106,7 @@ mod tests {
             assert!(refuse_output_inside_input(&c).is_err());
 
             // An output folder outside the evidence whose logs or reports folder is a link into it.
-            for folder in ["logs", "reports"] {
+            for folder in ["logs", "reports", "rsmf"] {
                 let mut c = plain.clone();
                 c.out_dir = d.path().join(format!("out-{folder}"));
                 std::fs::create_dir_all(&c.out_dir).unwrap();
@@ -1116,11 +1116,21 @@ mod tests {
             // The same for this tool's folder in a case.
             let linked = d.path().join("linked");
             std::fs::create_dir_all(linked.join("runs")).unwrap();
-            let own = linked.join("runs").join(crate::TOOL_NAME);
-            std::os::unix::fs::symlink(&ev, own).unwrap();
-            let c = case_cfg(&linked, CaseRole::Intake, vec![ev.clone()]);
-            assert!(refuse_output_inside_input(&c).is_err());
+            for tool in [crate::TOOL_NAME, "rv-hashinv"] {
+                let own = linked.join("runs").join(tool);
+                std::os::unix::fs::symlink(&ev, &own).unwrap();
+                let c = case_cfg(&linked, CaseRole::Intake, vec![ev.clone()]);
+                assert!(refuse_output_inside_input(&c).is_err(), "{tool}");
+                std::fs::remove_file(&own).unwrap();
+            }
         }
+        // The evidence is the folder that the converted files would go to.
+        let rsmf = d.path().join("job/rsmf");
+        std::fs::create_dir_all(&rsmf).unwrap();
+        let mut c = plain.clone();
+        c.out_dir = d.path().join("job");
+        c.inputs = vec![rsmf];
+        assert!(refuse_output_inside_input(&c).is_err());
         // The case itself is outside the evidence, but its registry would be written among the evidence files.
         let kept = d.path().join("kept");
         std::fs::create_dir_all(kept.join("evidence")).unwrap();

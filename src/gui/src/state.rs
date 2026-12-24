@@ -195,6 +195,8 @@ pub struct GuiState {
     pub intake_progress: Option<(u64, u64)>,
     /// Where rv-hashinv wrote its hash reports in the last run.
     pub intake_report_dir: Option<String>,
+    /// (errors, high, medium) of the RV HashInv intake.
+    pub intake_counts: (u64, u64, u64),
     // --- Chat export (conversion) settings ---
     /// Forced source type; None = detect.
     pub source: Option<SourceKind>,
@@ -273,6 +275,7 @@ impl Default for GuiState {
             hashinv: None,
             intake_progress: None,
             intake_report_dir: None,
+            intake_counts: (0, 0, 0),
             source: None,
             timezone: String::new(),
             timezone_error: None,
@@ -937,11 +940,11 @@ impl GuiState {
                 });
                 (
                     n.finding.severity,
-                    format!(
+                    one_line(&format!(
                         "{severity}  {} \u{2014} {title}: {shows}",
                         file_name(&n.path)
-                    ),
-                    n.path.clone(),
+                    )),
+                    one_line(&n.path),
                 )
             })
             .collect()
@@ -961,6 +964,31 @@ impl GuiState {
                 o.medium.saturating_sub(shown(Severity::Medium)),
             )
         })
+    }
+
+    /// What the RV HashInv intake reported, or None when it found nothing serious: its findings (such as new content
+    /// at a registered path) are in its own report.
+    pub fn intake_text(&self) -> Option<String> {
+        let (errors, high, medium) = self.intake_counts;
+        if errors + high + medium == 0 {
+            return None;
+        }
+        let c = i18n::catalog(&self.ui_lang);
+        Some(
+            self.tr("intake_findings")
+                .replace("{high}", &format!("{} {high}", c.severity("high")))
+                .replace("{medium}", &format!("{} {medium}", c.severity("medium")))
+                .replace("{errors}", &errors.to_string()),
+        )
+    }
+
+    /// The report language of the run on screen; English when it wrote all of them.
+    pub fn shown_report_lang(&self) -> &str {
+        if self.run_lang == "all" {
+            "en"
+        } else {
+            &self.run_lang
+        }
     }
 
     /// "Not listed here: High 2 \u{00B7} Medium 5. ..." or None when every one is on screen.
@@ -1019,6 +1047,9 @@ impl GuiState {
             Some(self.tr("need_out"))
         } else if self.timestamp && self.tsa_url.trim().is_empty() {
             Some(self.tr("need_tsa"))
+        } else if self.timezone_error.is_some() {
+            // The field shows a zone that was refused; the run would use the one before it.
+            Some(self.tr("timezone_invalid"))
         } else if self.preview_blocks() {
             Some(self.tr("preview_blocked"))
         } else {
@@ -1268,6 +1299,7 @@ impl GuiState {
         self.evidence.clear();
         self.intake_progress = None;
         self.intake_report_dir = None;
+        self.intake_counts = (0, 0, 0);
         self.conversion = ConversionProgress::default();
         self.notable.clear();
         self.changed_content.clear();
@@ -1331,7 +1363,16 @@ impl GuiState {
             Event::IntakeProgress { done, total, .. } => {
                 self.intake_progress = Some((*done, *total))
             }
-            Event::IntakeFinished { report_dir, .. } => self.intake_report_dir = report_dir.clone(),
+            Event::IntakeFinished {
+                report_dir,
+                errors,
+                high,
+                medium,
+                ..
+            } => {
+                self.intake_report_dir = report_dir.clone();
+                self.intake_counts = (*errors, *high, *medium);
+            }
             Event::ExportStarted {
                 index,
                 path,
@@ -1494,6 +1535,29 @@ impl GuiState {
     }
 }
 
+/// Text from the evidence on one short line of the window: line breaks, other control characters and characters that
+/// change the reading direction are shown as \u{FFFD}. The reports keep the full text.
+fn one_line(text: &str) -> String {
+    const SHOWN: usize = 400;
+    let mut out: String = text
+        .chars()
+        .take(SHOWN)
+        .map(|c| match c {
+            c if c.is_control() => '\u{FFFD}',
+            '\u{200E}'
+            | '\u{200F}'
+            | '\u{061C}'
+            | '\u{2028}'..='\u{202E}'
+            | '\u{2066}'..='\u{2069}' => '\u{FFFD}',
+            c => c,
+        })
+        .collect();
+    if text.chars().nth(SHOWN).is_some() {
+        out.push('\u{2026}');
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1512,6 +1576,13 @@ mod tests {
             log_dir: "out/logs/R".into(),
             cancelled: false,
         }
+    }
+
+    #[test]
+    fn evidence_text_stays_on_one_short_line() {
+        assert_eq!(one_line("a\nb\u{202E}c.txt"), "a\u{FFFD}b\u{FFFD}c.txt");
+        assert_eq!(one_line("acta \u{00F1}.pdf"), "acta \u{00F1}.pdf");
+        assert_eq!(one_line(&"x".repeat(5_000_000)).chars().count(), 401);
     }
 
     #[test]
@@ -2044,6 +2115,10 @@ mod tests {
             actions(&s),
             vec!["ui_timezone_changed", "ui_timezone_rejected"]
         );
+        s.add_input(PathBuf::from("chat.txt"));
+        assert_eq!(s.start_hint(), Some(s.tr("timezone_invalid")));
+        assert!(!s.can_start());
+        s.remove_input(0);
         s.set_timezone("").unwrap();
         assert!(s.timezone.is_empty() && s.timezone_error.is_none());
         assert!(s.convert_options().parse.timezone.is_none());
@@ -2297,9 +2372,13 @@ mod tests {
             run_id: "H".into(),
             exit_code: 0,
             items: 2,
-            errors: 0,
+            errors: 1,
+            high: 0,
+            medium: 2,
             report_dir: Some("case/runs/rv-hashinv/H/reports".into()),
         });
+        let text = s.intake_text().unwrap();
+        assert!(text.contains("High 0") && text.contains("Medium 2") && text.contains("1"));
         assert!(s.intake_report_dir.is_some());
         s.apply(&Event::ExportStarted {
             index: 1,

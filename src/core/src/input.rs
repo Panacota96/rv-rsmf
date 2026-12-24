@@ -70,12 +70,15 @@ pub fn output_folders(case_dir: Option<&Path>, out_dir: &Path) -> Vec<PathBuf> {
             dir.to_path_buf(),
             dir.join("runs"),
             dir.join("runs").join(crate::TOOL_NAME),
+            // The intake this tool can start writes here; an older rv-hashinv does not check it.
+            dir.join("runs").join("rv-hashinv"),
             dir.join("evidence"),
         ],
         None => vec![
             out_dir.to_path_buf(),
             out_dir.join("logs"),
             out_dir.join("reports"),
+            out_dir.join("rsmf"),
         ],
     }
 }

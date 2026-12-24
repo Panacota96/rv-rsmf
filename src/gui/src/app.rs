@@ -1158,6 +1158,9 @@ impl HashInvApp {
                     if let Some(hidden) = self.state.hidden_text() {
                         ui.colored_label(AMBER, hidden);
                     }
+                    if let Some(intake) = self.state.intake_text() {
+                        ui.colored_label(AMBER, intake);
+                    }
                     ui.label(format!(
                         "{}: {}",
                         self.state.tr("tsa"),
@@ -1246,11 +1249,7 @@ impl HashInvApp {
                                 self.help.field_tip(r, "main", "open_hash_report").clicked()
                             }
                         {
-                            let lang = if self.state.lang == "all" {
-                                "en"
-                            } else {
-                                self.state.lang.as_str()
-                            };
+                            let lang = self.state.shown_report_lang();
                             let stats = Path::new(&dir).join(format!("statistics.{lang}.html"));
                             open_path(&if stats.is_file() {
                                 stats
