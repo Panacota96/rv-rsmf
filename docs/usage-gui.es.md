@@ -42,13 +42,13 @@ flowchart TD
 | --- | --- |
 | **1. Evidencia** | *Agregar archivos…* y *Agregar carpeta…* abren los selectores de Windows. También puede arrastrar archivos o carpetas a la ventana (o al icono de `rv-rsmf-gui.exe` antes de que arranque), o pegar una ruta y pulsar Enter. *Incluir subcarpetas* está activada por defecto. Quite una entrada con **x**. |
 | **2. Algoritmos de hash** | Marque uno o dos. Con dos marcados, los demás se desactivan; no se puede desmarcar el último. |
-| **3. Informes** | Idioma (English, Español, Français o los tres), carpeta de salida, nombre del perito (por defecto su usuario de Windows), ID del caso opcional. |
+| **3. Informes** | Idioma (English, Español, Français o los tres; el de la interfaz hasta que elija otro), carpeta de salida (nunca dentro de una carpeta de evidencia), nombre del perito (por defecto su usuario de Windows), ID del caso opcional. |
 | **Exportación de chat** (en la sección 1) | Cómo se leen las exportaciones, como en `rv-rsmf preview` y `convert`: *Origen* (detectado o forzado), *Zona horaria del dispositivo* (obligatoria para WhatsApp y CSV), *Orden de las fechas* (obligatorio cuando todas las fechas pueden leerse de las dos maneras), *Custodio*, *Perfil CSV* y *Archivo de correspondencia CSV* (se muestran para entradas CSV) y *Nombre de la plataforma*. **Vista previa** lee las exportaciones con estos ajustes sin escribir nada; un ajuste que la vista previa señala como necesario aparece enmarcado en ámbar y marcado como *obligatorio*. |
-| **4. Confianza** | *Formato de custodia* (Colombia / Francia), *Sello de tiempo confiable* (activado por defecto; dirección de la TSA editable) y *Certificado de firma (.p12/.pfx)* con *Examinar…* para elegir su `.p12`/`.pfx`, y su contraseña (solo en memoria, nunca registrada), para que se firme cada PDF. |
+| **4. Confianza** | *Formato de custodia* (Colombia / Francia), *Sello de tiempo confiable*: *Solicitarlo (envía solo un hash al servidor de abajo)*, activado por defecto; *Dirección de la TSA* se puede editar y *Certificado de firma (.p12/.pfx)* con *Examinar…* para elegir su `.p12`/`.pfx`, y su contraseña (solo en memoria, nunca registrada), para que se firme cada PDF. |
 | **Idioma de la interfaz** | Selector arriba a la derecha: English, Español, Français. Cambia todas las etiquetas de inmediato; es independiente del idioma de los informes. |
 | **Iniciar revisión / Cancelar** | Iniciar se habilita en cuanto se agrega evidencia. Durante una ejecución los ajustes quedan bloqueados y el botón pasa a ser *Cancelar*. |
 | **Progreso** | Barra por bytes procesados, `archivos hechos / total`, tiempo transcurrido (siempre en movimiento) y tiempo restante estimado. Debajo se muestra el archivo que se está leyendo. |
-| **Resultado** | Conteos por severidad, **Abrir informe** (página de estadísticas en su idioma) y **Abrir carpeta de logs**. |
+| **Resultado** | Conteos por severidad, cada hallazgo de severidad alta o media con su archivo, el estado del sello de tiempo y la carpeta de logs, **Abrir informe** (página de estadísticas en su idioma) y **Abrir carpeta de logs**. |
 
 ## Carpeta del caso
 

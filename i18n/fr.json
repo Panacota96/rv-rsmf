@@ -81,6 +81,7 @@
     "jurisdiction": "Juridiction",
     "evidence_id": "ID de l'élément",
     "case_registry": "Registre de l'affaire",
+    "case_status_registered_changed": "NOUVEAU CONTENU à un chemin enregistré auparavant sous {previous} : enregistré avec un nouvel identifiant",
     "case_status_registered": "Enregistré à la réception par cette analyse",
     "case_status_already_registered": "Déjà enregistré (même chemin, même contenu)",
     "case_status_verified": "Vérifié : identique à l'élément enregistré",
@@ -312,6 +313,19 @@
     "intake_date": "Enregistré à la réception (UTC)"
   },
   "ui": {
+    "need_evidence": "Ajoutez des éléments de preuve ou choisissez un dossier d'affaire pour commencer.",
+    "need_out": "Choisissez un dossier de sortie pour commencer.",
+    "need_tsa": "Saisissez l'adresse de la TSA ou décochez l'horodatage de confiance.",
+    "inputs_missing": "Introuvable. Vérifiez le chemin ou branchez le support, ou retirez-le de la liste. Aucun fichier n'a été lu :",
+    "out_inside_evidence": "Les résultats seraient écrits dans le dossier de preuves {folder}. Choisissez un dossier de sortie ou d'affaire hors des preuves. Rien n'a été écrit.",
+    "new_case_needs_id": "Ce dossier n'est pas encore une affaire. Renseignez « Référence du dossier » (section 3) pour la créer.",
+    "result_outdated": "Résultat de l'analyse précédente. Les preuves ou les réglages ont changé depuis : relancez l'analyse.",
+    "more_findings": "Non affichées ici : {counts}. Consultez le rapport.",
+    "tsa_request": "Le demander (n'envoie qu'une empreinte au serveur)",
+    "ts_ok": "obtenu",
+    "ts_off": "non demandé",
+    "ts_pending": "EN ATTENTE : voir les avertissements",
+    "log_folder": "Dossier des journaux",
     "window_title": "Rakvor",
     "audit_note": "Chaque action est inscrite dans un journal d'audit chaîné : la vérification détecte une entrée modifiée, supprimée ou déplacée.",
     "evidence": "1. Éléments de preuve",
@@ -424,7 +438,7 @@
     "open_hash_report": "Ouvrir le rapport d'empreintes",
     "release_link": "Ouvrir la page de la version",
     "remove_mark": "x",
-    "tsa_url": "URL de l'autorité d'horodatage",
+    "tsa_url": "Adresse de la TSA",
     "md5": "md5",
     "sha1": "sha1",
     "sha256": "sha256",
@@ -662,13 +676,13 @@
           "meaning": "Définit la langue des rapports générés indépendamment de celle de l'interface.",
           "input": "Choisissez English, Español, Français ou les trois langues.",
           "required": "no",
-          "default": "English"
+          "default": "La langue de l'interface"
         },
         "out_dir": {
           "meaning": "Définit le dossier de base des exécutions autonomes. Lorsqu'un dossier de l'affaire est renseigné, il fixe le chemin de sortie et verrouille ce champ.",
           "input": "Saisissez le chemin d'un dossier accessible en écriture. La valeur initiale est rakvor-out.",
           "required": "yes",
-          "validation": "Un chemin vide désactive Lancer l'analyse hors d'une affaire."
+          "validation": "Sans dossier d'affaire, un chemin vide désactive Lancer l'analyse. Un dossier situé dans un dossier de preuves est refusé avant toute écriture. L'exécution échoue si le dossier n'est pas accessible en écriture."
         },
         "browse_out": {
           "meaning": "Renseigne le dossier de sortie du mode autonome avec le dossier sélectionné.",
@@ -695,14 +709,14 @@
           "default": "Colombie (Fiscalía)"
         },
         "tsa": {
-          "meaning": "Demande un horodatage RFC 3161 pour la dernière empreinte de la chaîne d'audit. Il porte sur l'empreinte consignée et ne permet d'établir ni la date d'envoi des messages ni leur authenticité.",
+          "meaning": "Contacte le serveur de l'adresse de la TSA ; seule une empreinte est envoyée. Demande un horodatage RFC 3161 pour la dernière empreinte de la chaîne d'audit. Il porte sur l'empreinte consignée et ne permet d'établir ni la date d'envoi des messages ni leur authenticité.",
           "input": "Cochez la case pour demander un horodatage. Décochez-la pour travailler hors ligne sans solliciter l'autorité d'horodatage. Pour éviter aussi la recherche de mises à jour, définissez RV_NO_UPDATE_CHECK=1 avant de lancer l'application.",
           "required": "no",
           "default": "Activé"
         },
         "tsa_url": {
           "meaning": "Définit l'adresse de l'autorité d'horodatage. Le champ est désactivé lorsque l'horodatage est désactivé.",
-          "input": "Saisissez l'URL du service RFC 3161 lorsque l'horodatage est activé.",
+          "input": "Saisissez l'adresse HTTP ou HTTPS d'une autorité d'horodatage. Si l'horodatage est coché, une adresse vide désactive Lancer l'analyse ; un schéma non pris en charge laisse l'horodatage en attente. Le champ est modifiable si l'horodatage est activé.",
           "required": "no",
           "default": "http://timestamp.digicert.com"
         },
