@@ -388,6 +388,7 @@
     "timezone": "Device time zone",
     "timezone_hint": "IANA name, e.g. Europe/Paris",
     "timezone_common": "Common zones",
+    "timezone_fix": "Correct the time zone, or empty the field, before you start.",
     "timezone_invalid": "Unknown time zone (hover for details)",
     "required": "required",
     "date_order": "Date order",

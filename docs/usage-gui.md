@@ -46,7 +46,7 @@ flowchart TD
 | **Interface language** | Top-right selector: English, Español, Français. Changes every label immediately; independent of the report language. |
 | **Start review / Cancel** | Start is enabled once evidence is added. During a run the settings are locked and the button becomes *Cancel*. |
 | **Progress** | Bar by bytes processed, `files done / total`, elapsed time (always moving) and estimated time remaining. The file being read is shown below. |
-| **Result** | Counts by severity, each high- and medium-severity finding with its file, the timestamp state and the log folder, **Open report** (statistics page in your language) and **Open log folder**. |
+| **Result** | Counts by severity, each high- and medium-severity finding with its file, the timestamp state and the log folder. Errors and high or medium findings of the RV HashInv intake are listed above them, also when the run itself fails: open the hash report. **Open report** (statistics page in your language) and **Open log folder**. |
 
 ## Case folder
 

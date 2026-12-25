@@ -903,6 +903,26 @@ fn scan(a: ScanArgs) -> u8 {
                 eprintln!("{warning}");
             }
         }
+        // Also when no bar is drawn (redirected output, --progress none): the findings are not in this run's totals.
+        if let Event::IntakeFinished {
+            errors,
+            high,
+            medium,
+            report_dir,
+            ..
+        } = e
+            && errors + high + medium > 0
+        {
+            let warning = format!(
+                "warning: the rv-hashinv intake has findings: high {high}, medium {medium}, errors {errors}; hash reports: {}",
+                report_dir.as_deref().unwrap_or("-")
+            );
+            if let Some(b) = &bar {
+                b.suspend(|| eprintln!("{warning}"));
+            } else {
+                eprintln!("{warning}");
+            }
+        }
         if jsonl && stdout_open {
             let mut out = std::io::stdout().lock();
             stdout_open = writeln!(out, "{}", serde_json::to_string(e).unwrap_or_default())

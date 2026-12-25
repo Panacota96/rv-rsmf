@@ -48,7 +48,7 @@ flowchart TD
 | **Idioma de la interfaz** | Selector arriba a la derecha: English, Español, Français. Cambia todas las etiquetas de inmediato; es independiente del idioma de los informes. |
 | **Iniciar revisión / Cancelar** | Iniciar se habilita en cuanto se agrega evidencia. Durante una ejecución los ajustes quedan bloqueados y el botón pasa a ser *Cancelar*. |
 | **Progreso** | Barra por bytes procesados, `archivos hechos / total`, tiempo transcurrido (siempre en movimiento) y tiempo restante estimado. Debajo se muestra el archivo que se está leyendo. |
-| **Resultado** | Conteos por severidad, cada hallazgo de severidad alta o media con su archivo, el estado del sello de tiempo y la carpeta de logs, **Abrir informe** (página de estadísticas en su idioma) y **Abrir carpeta de logs**. |
+| **Resultado** | Conteos por severidad, cada hallazgo de severidad alta o media con su archivo, el estado del sello de tiempo y la carpeta de logs. Los errores y los hallazgos altos o medios del ingreso con RV HashInv aparecen encima, también si la propia ejecución falla: abra el informe de hashes. **Abrir informe** (página de estadísticas en su idioma) y **Abrir carpeta de logs**. |
 
 ## Carpeta del caso
 

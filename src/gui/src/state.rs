@@ -476,6 +476,15 @@ impl GuiState {
         Ok(())
     }
 
+    /// The time zone field was left with this text. The same zone again still clears an earlier refusal.
+    /// Ok(true) = something changed.
+    pub fn timezone_entered(&mut self, text: &str) -> Result<bool, String> {
+        if text.trim() == self.timezone && self.timezone_error.is_none() {
+            return Ok(false);
+        }
+        self.set_timezone(text).map(|()| true)
+    }
+
     pub fn set_date_order(&mut self, d: Option<DateOrder>) {
         if self.date_order != d {
             self.date_order = d;
@@ -1049,7 +1058,7 @@ impl GuiState {
             Some(self.tr("need_tsa"))
         } else if self.timezone_error.is_some() {
             // The field shows a zone that was refused; the run would use the one before it.
-            Some(self.tr("timezone_invalid"))
+            Some(self.tr("timezone_fix"))
         } else if self.preview_blocks() {
             Some(self.tr("preview_blocked"))
         } else {
@@ -2116,10 +2125,18 @@ mod tests {
             vec!["ui_timezone_changed", "ui_timezone_rejected"]
         );
         s.add_input(PathBuf::from("chat.txt"));
-        assert_eq!(s.start_hint(), Some(s.tr("timezone_invalid")));
+        assert_eq!(s.start_hint(), Some(s.tr("timezone_fix")));
         assert!(!s.can_start());
-        s.remove_input(0);
+        // The zone from before typed again, and a field emptied when there was none: both are corrections.
+        assert_eq!(s.timezone_entered(" Europe/Paris "), Ok(true));
+        assert!(s.can_start());
+        assert_eq!(s.timezone_entered("Europe/Paris"), Ok(false));
         s.set_timezone("").unwrap();
+        s.timezone_entered("Bogota").unwrap_err();
+        assert!(!s.can_start());
+        assert_eq!(s.timezone_entered(""), Ok(true));
+        assert!(s.can_start());
+        s.remove_input(0);
         assert!(s.timezone.is_empty() && s.timezone_error.is_none());
         assert!(s.convert_options().parse.timezone.is_none());
         for z in COMMON_ZONES {

@@ -545,10 +545,11 @@ impl HashInvApp {
                         )
                     });
                     let r = self.help.field_tip(r, "main", "timezone");
-                    if r.lost_focus() && self.tz_entry.trim() != self.state.timezone {
-                        let v = self.tz_entry.clone();
-                        if let Err(e) = self.state.set_timezone(&v) {
-                            self.notice = Some(e);
+                    if r.lost_focus() {
+                        match self.state.timezone_entered(&self.tz_entry) {
+                            Ok(true) => self.notice = None,
+                            Ok(false) => {}
+                            Err(e) => self.notice = Some(e),
                         }
                     }
                     let mut pick = None;
@@ -564,9 +565,7 @@ impl HashInvApp {
                     self.help.field_tip(r.response, "main", "timezone_common");
                     if let Some(z) = pick {
                         self.tz_entry = z.to_string();
-                        if let Err(e) = self.state.set_timezone(z) {
-                            self.notice = Some(e);
-                        }
+                        self.notice = self.state.set_timezone(z).err();
                     }
                     if let Some(e) = &self.state.timezone_error {
                         ui.colored_label(RED, self.state.tr("timezone_invalid"))
@@ -1063,6 +1062,23 @@ impl HashInvApp {
         });
     }
 
+    /// Opens the report of the intake, when it wrote one.
+    fn intake_report(&mut self, ui: &mut egui::Ui) {
+        let Some(dir) = self.state.intake_report_dir.clone() else {
+            return;
+        };
+        let r = ui.button(self.state.tr("open_hash_report"));
+        if self.help.field_tip(r, "main", "open_hash_report").clicked() {
+            let lang = self.state.shown_report_lang();
+            let stats = Path::new(&dir).join(format!("statistics.{lang}.html"));
+            open_path(&if stats.is_file() {
+                stats
+            } else {
+                PathBuf::from(dir)
+            });
+        }
+    }
+
     fn run_section(&mut self, ui: &mut egui::Ui) {
         ui.add_space(6.0);
         ui.horizontal(|ui| {
@@ -1125,6 +1141,10 @@ impl HashInvApp {
                 self.state.current_item
             ));
         }
+        // Whatever becomes of the run after it: the next intake would not report the same findings again.
+        if let Some(intake) = self.state.intake_text() {
+            ui.colored_label(AMBER, intake);
+        }
         match &self.state.phase {
             Phase::Failed(e) => {
                 ui.colored_label(RED, format!("{}: {}", self.state.tr("failed"), e));
@@ -1157,9 +1177,6 @@ impl HashInvApp {
                     }
                     if let Some(hidden) = self.state.hidden_text() {
                         ui.colored_label(AMBER, hidden);
-                    }
-                    if let Some(intake) = self.state.intake_text() {
-                        ui.colored_label(AMBER, intake);
                     }
                     ui.label(format!(
                         "{}: {}",
@@ -1243,24 +1260,14 @@ impl HashInvApp {
                         {
                             open_path(dir);
                         }
-                        if let Some(dir) = self.state.intake_report_dir.clone()
-                            && {
-                                let r = ui.button(self.state.tr("open_hash_report"));
-                                self.help.field_tip(r, "main", "open_hash_report").clicked()
-                            }
-                        {
-                            let lang = self.state.shown_report_lang();
-                            let stats = Path::new(&dir).join(format!("statistics.{lang}.html"));
-                            open_path(&if stats.is_file() {
-                                stats
-                            } else {
-                                PathBuf::from(dir)
-                            });
-                        }
+                        self.intake_report(ui);
                     });
                 }
             }
             _ => {}
+        }
+        if matches!(self.state.phase, Phase::Failed(_)) {
+            self.intake_report(ui);
         }
         if !self.state.warnings.is_empty() {
             let r = egui::CollapsingHeader::new(format!(

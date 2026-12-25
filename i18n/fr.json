@@ -388,6 +388,7 @@
     "timezone": "Fuseau horaire de l'appareil",
     "timezone_hint": "nom IANA, ex. Europe/Paris",
     "timezone_common": "Fuseaux courants",
+    "timezone_fix": "Corrigez le fuseau horaire, ou videz le champ, avant de démarrer.",
     "timezone_invalid": "Fuseau horaire inconnu (survoler pour les détails)",
     "required": "obligatoire",
     "date_order": "Ordre des dates",

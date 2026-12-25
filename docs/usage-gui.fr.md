@@ -48,7 +48,7 @@ flowchart TD
 | **Langue de l'interface** | Sélecteur en haut à droite : English, Español, Français. Change immédiatement tous les libellés ; indépendant de la langue des rapports. |
 | **Lancer l'analyse / Annuler** | Lancer est actif dès qu'un élément est ajouté. Pendant une exécution, les réglages sont verrouillés et le bouton devient *Annuler*. |
 | **Progression** | Barre selon les octets traités, `fichiers traités / total`, temps écoulé (toujours en mouvement) et temps restant estimé. Le fichier en cours de lecture s'affiche en dessous. |
-| **Résultat** | Nombre par gravité, chaque constatation de gravité élevée ou moyenne avec son fichier, l'état de l'horodatage et le dossier des journaux, **Ouvrir le rapport** (page des statistiques dans votre langue) et **Ouvrir le dossier des journaux**. |
+| **Résultat** | Nombre par gravité, chaque constatation de gravité élevée ou moyenne avec son fichier, l'état de l'horodatage et le dossier des journaux. Les erreurs et les constatations élevées ou moyennes de l'enregistrement par RV HashInv sont affichées au-dessus, même si l'exécution elle-même échoue : ouvrez le rapport des empreintes. **Ouvrir le rapport** (page des statistiques dans votre langue) et **Ouvrir le dossier des journaux**. |
 
 ## Dossier de l'affaire
 

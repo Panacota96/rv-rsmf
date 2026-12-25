@@ -46,6 +46,8 @@ pub struct IntakeTool {
 /// What the intake run produced.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct IntakeOutcome {
+    /// Its last line, the summary, arrived.
+    pub finished: bool,
     pub run_id: String,
     pub exit_code: i32,
     pub items: u64,
@@ -319,7 +321,8 @@ pub fn run_intake(
         return Err("cancelled during the rv-hashinv intake; nothing was analysed".into());
     }
     match outcome.exit_code {
-        0 | 3 => Ok((args, outcome)),
+        0 | 3 if outcome.finished => Ok((args, outcome)),
+        0 | 3 => Err("rv-hashinv ended without its summary, so its findings are unknown; nothing was analysed. See its report in the case folder.".into()),
         code => {
             let tail: Vec<&str> = stderr_text.lines().rev().take(5).collect();
             let tail: Vec<&str> = tail.into_iter().rev().collect();
@@ -347,6 +350,7 @@ fn forward(line: &str, outcome: &mut IntakeOutcome, sink: &mut dyn FnMut(&Event)
             elapsed_ms: n("elapsed_ms"),
         }),
         Some("run_finished") => {
+            outcome.finished = true;
             outcome.items = n("items");
             outcome.errors = n("errors");
             outcome.high = n("high");
