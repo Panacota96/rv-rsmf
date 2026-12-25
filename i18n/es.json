@@ -81,6 +81,7 @@
     "jurisdiction": "Jurisdicción",
     "evidence_id": "ID de evidencia",
     "case_registry": "Registro del caso",
+    "case_status_registered_changed": "CONTENIDO NUEVO en una ruta registrada antes como {previous}: registrado con un ID nuevo",
     "case_status_registered": "Registrado en la recepción por esta ejecución",
     "case_status_already_registered": "Ya registrado (misma ruta, mismo contenido)",
     "case_status_verified": "Verificado: idéntico a la evidencia registrada",
@@ -312,6 +313,20 @@
     "intake_date": "Registrado en la recepción (UTC)"
   },
   "ui": {
+    "need_evidence": "Agregue evidencia o elija una carpeta de caso para empezar.",
+    "need_out": "Elija una carpeta de salida para empezar.",
+    "need_tsa": "Escriba la dirección de la TSA o desmarque el sello de tiempo confiable.",
+    "inputs_missing": "No encontrado. Revise la ruta o conecte la unidad, o quítelo de la lista. No se leyó ningún archivo:",
+    "out_inside_evidence": "Los resultados se escribirían dentro de la carpeta de evidencia {folder}. Elija una carpeta de salida o de caso fuera de la evidencia. No se escribió nada.",
+    "case_without_evidence": "Este caso aún no tiene evidencia registrada: agregue la evidencia que quiere analizar.",
+    "new_case_needs_id": "Esta carpeta aún no es un caso. Complete el ID del caso (sección 3) para crearlo.",
+    "result_outdated": "Resultado de la ejecución anterior. La evidencia o los ajustes cambiaron después: inicie la revisión de nuevo.",
+    "more_findings": "No se muestran aquí: {counts}. Consulte el informe.",
+    "tsa_request": "Solicitarlo (envía solo un hash al servidor de abajo)",
+    "ts_ok": "obtenido",
+    "ts_off": "no solicitado",
+    "ts_pending": "PENDIENTE: vea las advertencias",
+    "log_folder": "Carpeta de logs",
     "window_title": "Rakvor",
     "audit_note": "Cada acción queda registrada en un log de auditoría encadenado: al verificarlo se detecta una entrada editada, borrada o reordenada.",
     "evidence": "1. Evidencia",
@@ -374,6 +389,7 @@
     "timezone": "Zona horaria del dispositivo",
     "timezone_hint": "nombre IANA, p. ej. America/Bogota",
     "timezone_common": "Zonas habituales",
+    "timezone_fix": "Corrija la zona horaria, o vacíe el campo, antes de iniciar.",
     "timezone_invalid": "Zona horaria desconocida (pase el ratón para ver detalles)",
     "required": "obligatorio",
     "date_order": "Orden de las fechas",
@@ -421,10 +437,11 @@
     "intake_hint": "(inventario de hashes y registro de evidencias por la herramienta de ingreso)",
     "intake_not_found": "rv-hashinv no encontrado (pase el ratón para ver detalles)",
     "intake_progress": "Ingreso (RV HashInv)",
+    "intake_findings": "Ingreso con RV HashInv: {high} · {medium} · errores {errors}. Abra el informe de hashes.",
     "open_hash_report": "Abrir informe de hashes",
     "release_link": "Abrir página de la versión",
     "remove_mark": "x",
-    "tsa_url": "URL de la autoridad de sellado de tiempo",
+    "tsa_url": "Dirección de la TSA",
     "md5": "md5",
     "sha1": "sha1",
     "sha256": "sha256",
@@ -662,13 +679,13 @@
           "meaning": "Define el idioma de los informes generados independientemente del idioma de la interfaz.",
           "input": "Elija English, Español, Français o los tres idiomas.",
           "required": "no",
-          "default": "English"
+          "default": "El idioma de la interfaz"
         },
         "out_dir": {
           "meaning": "Define la carpeta base de las ejecuciones independientes. Si indica una carpeta del caso, esta determina la ruta de salida y bloquea el campo.",
           "input": "Introduzca la ruta de una carpeta con permiso de escritura. El valor inicial es rakvor-out.",
           "required": "yes",
-          "validation": "Una ruta vacía desactiva Iniciar revisión fuera de un caso."
+          "validation": "Sin una carpeta del caso, una ruta vacía desactiva Iniciar revisión. Una carpeta dentro de una carpeta de evidencia se rechaza antes de escribir nada. La ejecución falla si no se puede escribir en esa carpeta."
         },
         "browse_out": {
           "meaning": "Rellena el campo de salida independiente con la carpeta que elija.",
@@ -695,14 +712,14 @@
           "default": "Colombia (Fiscalía)"
         },
         "tsa": {
-          "meaning": "Solicita un sello de tiempo RFC 3161 para la última huella de la cadena de auditoría. El sello se aplica a la huella registrada y no permite establecer cuándo se enviaron los mensajes ni si son auténticos.",
+          "meaning": "Contacta el servidor de la dirección de la TSA; solo se envía una huella. Solicita un sello de tiempo RFC 3161 para la última huella de la cadena de auditoría. El sello se aplica a la huella registrada y no permite establecer cuándo se enviaron los mensajes ni si son auténticos.",
           "input": "Marque la casilla para solicitar un sello de tiempo. Desmárquela para trabajar sin conexión y sin enviar una solicitud a la autoridad de sellado de tiempo. Para evitar también la búsqueda de actualizaciones, defina RV_NO_UPDATE_CHECK=1 antes de iniciar la aplicación.",
           "required": "no",
           "default": "Activado"
         },
         "tsa_url": {
           "meaning": "Define la dirección de la autoridad de sellado de tiempo. El campo se deshabilita al desactivar el sellado de tiempo.",
-          "input": "Escriba la URL del servicio RFC 3161 cuando el sellado de tiempo esté activado.",
+          "input": "Introduzca la dirección HTTP o HTTPS de una autoridad de sellado de tiempo. Con el sellado activado, una dirección vacía desactiva Iniciar revisión; un esquema no admitido deja el sello pendiente. El campo se puede editar cuando el sellado está activado.",
           "required": "no",
           "default": "http://timestamp.digicert.com"
         },

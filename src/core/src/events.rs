@@ -2,6 +2,7 @@
 //! The CLI renders events as a progress bar or JSON Lines; the GUI renders them as widgets.
 //! The core never prints.
 
+use crate::analyzer::Finding;
 use crate::hash::HashAlgo;
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -39,6 +40,14 @@ pub enum Event {
         status: String,
         findings: Vec<String>,
     },
+    /// The high- and medium-severity findings of one item in full, so a front-end can name them without opening
+    /// a report. Sent once per item that has any, when every check is done: some findings (RV Triage package, case
+    /// registry) are only known after all the items were read.
+    ItemNotable {
+        index: u64,
+        path: String,
+        findings: Vec<Finding>,
+    },
     /// Case folder only: the item's evidence id and how it relates to the case registry
     /// (registered | already_registered | verified | mismatch | not_in_registry).
     EvidenceLinked {
@@ -74,6 +83,9 @@ pub enum Event {
         exit_code: i32,
         items: u64,
         errors: u64,
+        /// Findings of the intake by severity: they are in its own report, not in this run's.
+        high: u64,
+        medium: u64,
         report_dir: Option<String>,
     },
     /// A chat export starts converting (its primary file's item index).

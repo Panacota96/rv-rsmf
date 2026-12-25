@@ -154,7 +154,7 @@ menos uno (busque `PARSER_FAILED`, `RSMF_SCHEMA_INVALID`, `RSMF_ROUNDTRIP_MISMAT
 `EVIDENCE_HASH_MISMATCH_WITH_CASE`).
 
 `--progress jsonl` imprime un evento JSON por línea en stdout para scripts (`run_started`, `item_started`,
-`item_hashed`, `progress`, `export_started`, `rsmf_written`, `export_finished`, `evidence_linked`, `intake_*`,
+`item_hashed`, `item_notable`, `progress`, `export_started`, `rsmf_written`, `export_finished`, `evidence_linked`, `intake_*`,
 `error`, `timestamp`, `report_written`, `run_finished`…). **Ctrl+C** se detiene tras el bloque, la exportación o el
 archivo en curso: se escriben informes parciales, se registra `run_cancelled`, código de salida 130.
 

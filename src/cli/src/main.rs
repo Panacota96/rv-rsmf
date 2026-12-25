@@ -430,6 +430,7 @@ struct ScanArgs {
     hashes: Vec<String>,
 
     /// Folder where logs/ and reports/ are created. Created if missing. Ignored with --case-dir.
+    /// A folder inside an evidence folder is refused: nothing is written there.
     ///
     /// Default: ./rakvor-out. Example: --out E:\case-014\rv-rsmf
     #[arg(
@@ -902,6 +903,25 @@ fn scan(a: ScanArgs) -> u8 {
                 eprintln!("{warning}");
             }
         }
+        // Also when no bar is drawn (redirected output, --progress none): the findings are not in this run's totals.
+        if let Event::IntakeFinished {
+            errors,
+            high,
+            medium,
+            report_dir,
+            ..
+        } = e
+            && errors + high + medium > 0
+        {
+            let warning = format!(
+                "warning: the rv-hashinv intake has findings: high {high}, medium {medium}, errors {errors}; hash reports: {}",
+                report_dir.as_deref().unwrap_or("-")
+            );
+            // The bar prints its own line with the same numbers.
+            if bar.as_ref().is_none_or(|b| b.is_hidden()) {
+                eprintln!("{warning}");
+            }
+        }
         if jsonl && stdout_open {
             let mut out = std::io::stdout().lock();
             stdout_open = writeln!(out, "{}", serde_json::to_string(e).unwrap_or_default())
@@ -938,8 +958,9 @@ fn scan(a: ScanArgs) -> u8 {
                 Event::IntakeProgress { done, total, .. } => {
                     b.set_message(format!("intake {}/{} files", done, total))
                 }
-                Event::IntakeFinished { run_id, exit_code, items, report_dir, .. } => b.println(format!(
-                    "intake: rv-hashinv run {run_id} finished (exit {exit_code}, {items} files); hash reports: {}",
+                Event::IntakeFinished { run_id, exit_code, items, errors, high, medium, report_dir } => b.println(format!(
+                    "intake: rv-hashinv run {run_id} finished (exit {exit_code}, {items} files, {errors} errors, \
+                     findings: high {high}, medium {medium}); hash reports: {}",
                     report_dir.as_deref().unwrap_or("-")
                 )),
                 Event::ExportStarted { path, source, .. } => {

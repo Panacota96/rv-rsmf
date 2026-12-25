@@ -154,7 +154,7 @@ les statistiques ont suivi. Code de sortie 0 = aucune constatation de gravité �
 `PARSER_FAILED`, `RSMF_SCHEMA_INVALID`, `RSMF_ROUNDTRIP_MISMATCH`, `EVIDENCE_HASH_MISMATCH_WITH_CASE`).
 
 `--progress jsonl` affiche un événement JSON par ligne sur stdout pour les scripts (`run_started`, `item_started`,
-`item_hashed`, `progress`, `export_started`, `rsmf_written`, `export_finished`, `evidence_linked`, `intake_*`,
+`item_hashed`, `item_notable`, `progress`, `export_started`, `rsmf_written`, `export_finished`, `evidence_linked`, `intake_*`,
 `error`, `timestamp`, `report_written`, `run_finished`…). **Ctrl+C** s'arrête après le bloc, l'export ou le fichier en
 cours : des rapports partiels sont écrits, `run_cancelled` est journalisé, code de sortie 130.
 

@@ -46,10 +46,14 @@ pub struct IntakeTool {
 /// What the intake run produced.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct IntakeOutcome {
+    /// Its last line, the summary, arrived.
+    pub finished: bool,
     pub run_id: String,
     pub exit_code: i32,
     pub items: u64,
     pub errors: u64,
+    pub high: u64,
+    pub medium: u64,
     pub report_dir: Option<String>,
 }
 
@@ -230,6 +234,8 @@ pub fn audit_details(tool: &IntakeTool, args: &[String], outcome: &IntakeOutcome
         "run_id": outcome.run_id,
         "items": outcome.items,
         "errors": outcome.errors,
+        "high": outcome.high,
+        "medium": outcome.medium,
         "report_dir": outcome.report_dir,
     })
 }
@@ -307,21 +313,24 @@ pub fn run_intake(
         exit_code: outcome.exit_code,
         items: outcome.items,
         errors: outcome.errors,
+        high: outcome.high,
+        medium: outcome.medium,
         report_dir: outcome.report_dir.clone(),
     });
     if cancelled {
         return Err("cancelled during the rv-hashinv intake; nothing was analysed".into());
     }
+    let tail: Vec<&str> = stderr_text.lines().rev().take(5).collect();
+    let tail: Vec<&str> = tail.into_iter().rev().collect();
+    let tail = tail.join(" | ");
     match outcome.exit_code {
-        0 | 3 => Ok((args, outcome)),
-        code => {
-            let tail: Vec<&str> = stderr_text.lines().rev().take(5).collect();
-            let tail: Vec<&str> = tail.into_iter().rev().collect();
-            Err(format!(
-                "rv-hashinv intake failed (exit code {code}); nothing was analysed. {}",
-                tail.join(" | ")
-            ))
-        }
+        0 | 3 if outcome.finished => Ok((args, outcome)),
+        code @ (0 | 3) => Err(format!(
+            "rv-hashinv ended without its summary (exit code {code}), so its findings are unknown; nothing was analysed. {tail}"
+        )),
+        code => Err(format!(
+            "rv-hashinv intake failed (exit code {code}); nothing was analysed. {tail}"
+        )),
     }
 }
 
@@ -341,8 +350,11 @@ fn forward(line: &str, outcome: &mut IntakeOutcome, sink: &mut dyn FnMut(&Event)
             elapsed_ms: n("elapsed_ms"),
         }),
         Some("run_finished") => {
+            outcome.finished = true;
             outcome.items = n("items");
             outcome.errors = n("errors");
+            outcome.high = n("high");
+            outcome.medium = n("medium");
             outcome.report_dir = v["report_dir"].as_str().map(str::to_string);
         }
         _ => {}

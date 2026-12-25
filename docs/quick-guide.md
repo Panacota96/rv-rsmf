@@ -62,7 +62,7 @@ then written to the run's audit log as a `ui_*` entry when the run starts.
 | **Browse…** next to **Output folder** | Chooses where `logs/`, `reports/` and `rsmf/` are written (default `rakvor-out`). | Nothing until the run: the folder used is recorded in `environment.json` |
 | **Examiner** and **Case ID** (text fields) | The examiner's name (default: your Windows user) and an optional case reference. | Nothing until the run: the examiner is written in every audit entry and report, the case ID on the reports |
 | **Custody form** | Colombia (Fiscalía) or France (scellés); an English copy is always added. | `ui_jurisdiction_changed` |
-| **Trusted timestamp** (tick box and address) | On by default. Asks the RFC 3161 authority at that address to timestamp the audit log. | `ui_timestamp_changed` |
+| **Trusted timestamp**: **Request it (sends only a hash to the server below)** (tick box) and **TSA address** | On by default. Asks the RFC 3161 authority at that address to timestamp the audit log. | `ui_timestamp_changed` |
 | **Browse…** next to **Signing certificate (.p12/.pfx)** | Chooses your certificate. Each PDF report is then signed with it. Type the **Certificate password** in the field below it. The password is kept in memory only and is never logged. | `ui_signing_certificate_changed` (the path only) |
 | **Start review** | Starts the run with the settings shown. When no preview was made for the current settings, it first reads the exports as **Preview** does; it refuses to start while a decision is missing. | `ui_start_clicked` (after `ui_preview_run` when it previewed), then the whole run (see [Where the outputs go](#where-the-outputs-go)) |
 | **Cancel** | Stops after the current chunk, export or file and writes partial reports. | `item_cancelled`, `run_cancelled` |
@@ -128,14 +128,14 @@ RV RSMF reads chat exports and converts conversations to RSMF 2.0 for Relativity
 | **sha512** | Computes the sha512 hash for each file. | Optional (default: Unticked) | Tick or clear within the one- or two-algorithm limit. | - |
 | **sha3-256** | Computes the sha3-256 hash for each file. | Optional (default: Unticked) | Tick or clear within the one- or two-algorithm limit. | - |
 | **blake3** | Computes the blake3 hash for each file. | Optional (default: Unticked) | Tick or clear within the one- or two-algorithm limit. | - |
-| **Report language** | Sets the language of the generated reports independently of the interface language. | Optional (default: English) | Choose English, Español, Français or all three. | - |
-| **Output folder** | Sets the base folder for standalone runs. A case folder supplies the output path and locks this field. | Required | Enter a writable folder path. The initial value is rakvor-out. | A blank path disables Start review outside a case. |
+| **Report language** | Sets the language of the generated reports independently of the interface language. | Optional (default: The interface language) | Choose English, Español, Français or all three. | - |
+| **Output folder** | Sets the base folder for standalone runs. A case folder supplies the output path and locks this field. | Required | Enter a writable folder path. The initial value is rakvor-out. | Without a case, an empty path disables Start review. A folder inside an evidence folder is refused before anything is written. An unwritable path fails during the run. |
 | **Browse…** | Fills the standalone output folder with a folder you select. | Button | On Windows, choose a folder. The button is hidden when a case folder is set. | - |
 | **Examiner** | Sets the examiner name recorded in the run and reports. | Optional (default: Current OS user. A blank entry also uses this value.) | Type the examiner's name or identifier. | - |
 | **Case ID** | Identifies the case in the reports. Required to initialize a new case folder. For an existing case, a supplied ID must match the one already recorded. | Optional (default: Blank) | Enter the case identifier, or leave it blank for a standalone run without a case ID or to use the existing case's ID. | Missing for a new case, or different from the existing case ID. |
 | **Custody form** | Chooses the jurisdiction for the custody form. An existing case uses its recorded jurisdiction. | Optional (default: Colombia (Fiscalía)) | Choose Colombia or France. | - |
-| **Trusted timestamp** | Requests an RFC 3161 timestamp for the audit chain head. It applies to the recorded hash and cannot establish when the messages were sent or whether they are authentic. | Optional (default: On) | Tick to request a timestamp. Clear for an offline run without a TSA request. To skip the update check too, set RV_NO_UPDATE_CHECK=1 before starting the app. | - |
-| **Timestamp authority URL** | Sets the address of the timestamp authority. The field is disabled when timestamping is off. | Optional (default: http://timestamp.digicert.com) | Enter the RFC 3161 service URL when timestamping is on. | - |
+| **Trusted timestamp** | Contacts the server at the TSA address; only a hash is sent. Requests an RFC 3161 timestamp for the audit chain head. It applies to the recorded hash and cannot establish when the messages were sent or whether they are authentic. | Optional (default: On) | Tick to request a timestamp. Clear for an offline run without a TSA request. To skip the update check too, set RV_NO_UPDATE_CHECK=1 before starting the app. | - |
+| **TSA address** | Sets the address of the timestamp authority. The field is disabled when timestamping is off. | Optional (default: http://timestamp.digicert.com) | Enter the HTTP or HTTPS address of a timestamping authority. While timestamping is ticked, an empty address disables Start review; an unsupported scheme leaves the timestamp pending. The field is editable when timestamping is enabled. | - |
 | **Signing certificate (.p12/.pfx)** | Supplies the PKCS#12 bundle used to sign generated PDFs. The signature applies to the PDF and cannot establish the truth of findings in it. The file must contain an RSA private key. | Optional (default: Blank (PDF signing off)) | Enter the path to an existing .p12 or .pfx file. | A supplied path does not point to a file. |
 | **Browse…** | Fills the signing certificate field with a file you select. | Button | On Windows, choose a .p12 or .pfx file. | - |
 | **Certificate password** | Unlocks the signing bundle if it has a password. The field masks the password and the app keeps it in memory without logging it. | Optional (default: Blank) | Type the PKCS#12 password if needed. | - |
@@ -275,7 +275,7 @@ Conversion options:
 | `--input-list` (`-L`) | A text file with one path per line. |
 | `--recursive` (`-r`) | Also read subfolders. |
 | `--hash` (`-H`) | One or two of md5, sha1, sha256, sha512, sha3-256, blake3 (default sha256). |
-| `--out` (`-o`) | Output folder (default `rakvor-out`). |
+| `--out` (`-o`) | Output folder (default `rakvor-out`). A folder inside an evidence folder is refused before anything is written. |
 | `--lang` (`-l`) | Report language: en, es, fr or all. |
 | `--actor` (`-a`) | Examiner name in the audit log and the reports. |
 | `--case` (`-c`) | Case identifier printed on the reports. |

@@ -149,7 +149,7 @@ finding; 3 = at least one (look for `PARSER_FAILED`, `RSMF_SCHEMA_INVALID`, `RSM
 `EVIDENCE_HASH_MISMATCH_WITH_CASE`).
 
 `--progress jsonl` prints one JSON event per line on stdout for scripts (`run_started`, `item_started`,
-`item_hashed`, `progress`, `export_started`, `rsmf_written`, `export_finished`, `evidence_linked`, `intake_*`,
+`item_hashed`, `item_notable`, `progress`, `export_started`, `rsmf_written`, `export_finished`, `evidence_linked`, `intake_*`,
 `error`, `timestamp`, `report_written`, `run_finished`…). **Ctrl+C** stops after the current chunk, export or file:
 partial reports are written, `run_cancelled` is logged, exit code 130.
 

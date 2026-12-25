@@ -81,6 +81,7 @@
     "jurisdiction": "Jurisdiction",
     "evidence_id": "Evidence ID",
     "case_registry": "Case registry",
+    "case_status_registered_changed": "NEW CONTENT at a path registered earlier as {previous}: registered with a new ID",
     "case_status_registered": "Registered at intake by this run",
     "case_status_already_registered": "Already registered (same path, same content)",
     "case_status_verified": "Verified: identical to the registered evidence",
@@ -312,6 +313,20 @@
     "intake_date": "Registered at intake (UTC)"
   },
   "ui": {
+    "need_evidence": "Add evidence or choose a case folder to start.",
+    "need_out": "Choose an output folder to start.",
+    "need_tsa": "Enter the TSA address, or untick the trusted timestamp.",
+    "inputs_missing": "Not found. Check the path or connect the drive, or remove it from the list. No file was read:",
+    "out_inside_evidence": "The results would be written inside the evidence folder {folder}. Choose an output or case folder outside the evidence. Nothing was written.",
+    "case_without_evidence": "This case has no registered evidence yet: add the evidence to analyse.",
+    "new_case_needs_id": "This folder is not a case yet. Fill in Case ID (section 3) to create the case.",
+    "result_outdated": "Result of the previous run. The evidence or the settings have changed since: press Start review to run again.",
+    "more_findings": "Not listed here: {counts}. See the report.",
+    "tsa_request": "Request it (sends only a hash to the server below)",
+    "ts_ok": "obtained",
+    "ts_off": "not requested",
+    "ts_pending": "PENDING: see the warnings",
+    "log_folder": "Log folder",
     "window_title": "Rakvor",
     "audit_note": "Every action is recorded in a chained audit log: verifying it detects an edited, deleted or reordered entry.",
     "evidence": "1. Evidence",
@@ -374,6 +389,7 @@
     "timezone": "Device time zone",
     "timezone_hint": "IANA name, e.g. Europe/Paris",
     "timezone_common": "Common zones",
+    "timezone_fix": "Correct the time zone, or empty the field, before you start.",
     "timezone_invalid": "Unknown time zone (hover for details)",
     "required": "required",
     "date_order": "Date order",
@@ -421,10 +437,11 @@
     "intake_hint": "(hash inventory and evidence registry by the intake tool)",
     "intake_not_found": "rv-hashinv not found (hover for details)",
     "intake_progress": "Intake (RV HashInv)",
+    "intake_findings": "RV HashInv intake: {high} · {medium} · errors {errors}. Open the hash report.",
     "open_hash_report": "Open hash report",
     "release_link": "Open release page",
     "remove_mark": "x",
-    "tsa_url": "Timestamp authority URL",
+    "tsa_url": "TSA address",
     "md5": "md5",
     "sha1": "sha1",
     "sha256": "sha256",
@@ -662,13 +679,13 @@
           "meaning": "Sets the language of the generated reports independently of the interface language.",
           "input": "Choose English, Español, Français or all three.",
           "required": "no",
-          "default": "English"
+          "default": "The interface language"
         },
         "out_dir": {
           "meaning": "Sets the base folder for standalone runs. A case folder supplies the output path and locks this field.",
           "input": "Enter a writable folder path. The initial value is rakvor-out.",
           "required": "yes",
-          "validation": "A blank path disables Start review outside a case."
+          "validation": "Without a case, an empty path disables Start review. A folder inside an evidence folder is refused before anything is written. An unwritable path fails during the run."
         },
         "browse_out": {
           "meaning": "Fills the standalone output folder with a folder you select.",
@@ -695,14 +712,14 @@
           "default": "Colombia (Fiscalía)"
         },
         "tsa": {
-          "meaning": "Requests an RFC 3161 timestamp for the audit chain head. It applies to the recorded hash and cannot establish when the messages were sent or whether they are authentic.",
+          "meaning": "Contacts the server at the TSA address; only a hash is sent. Requests an RFC 3161 timestamp for the audit chain head. It applies to the recorded hash and cannot establish when the messages were sent or whether they are authentic.",
           "input": "Tick to request a timestamp. Clear for an offline run without a TSA request. To skip the update check too, set RV_NO_UPDATE_CHECK=1 before starting the app.",
           "required": "no",
           "default": "On"
         },
         "tsa_url": {
           "meaning": "Sets the address of the timestamp authority. The field is disabled when timestamping is off.",
-          "input": "Enter the RFC 3161 service URL when timestamping is on.",
+          "input": "Enter the HTTP or HTTPS address of a timestamping authority. While timestamping is ticked, an empty address disables Start review; an unsupported scheme leaves the timestamp pending. The field is editable when timestamping is enabled.",
           "required": "no",
           "default": "http://timestamp.digicert.com"
         },

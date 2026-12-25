@@ -495,7 +495,7 @@ fn quick_guide_describes_every_gui_button_and_tick_box() {
     assert!(
         controls.contains(&Label::Key("start".into()))
             && controls.contains(&Label::Key("preview".into()))
-            && controls.contains(&Label::Key("tsa".into()))
+            && controls.contains(&Label::Key("tsa_request".into()))
             && controls.contains(&Label::Key("browse".into()))
             && controls.contains(&Label::Key("intake_hashinv".into()))
             && controls.contains(&Label::Literal("x".into())),
