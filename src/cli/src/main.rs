@@ -917,9 +917,8 @@ fn scan(a: ScanArgs) -> u8 {
                 "warning: the rv-hashinv intake has findings: high {high}, medium {medium}, errors {errors}; hash reports: {}",
                 report_dir.as_deref().unwrap_or("-")
             );
-            if let Some(b) = &bar {
-                b.suspend(|| eprintln!("{warning}"));
-            } else {
+            // The bar prints its own line with the same numbers.
+            if bar.as_ref().is_none_or(|b| b.is_hidden()) {
                 eprintln!("{warning}");
             }
         }

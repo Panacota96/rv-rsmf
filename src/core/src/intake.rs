@@ -320,17 +320,17 @@ pub fn run_intake(
     if cancelled {
         return Err("cancelled during the rv-hashinv intake; nothing was analysed".into());
     }
+    let tail: Vec<&str> = stderr_text.lines().rev().take(5).collect();
+    let tail: Vec<&str> = tail.into_iter().rev().collect();
+    let tail = tail.join(" | ");
     match outcome.exit_code {
         0 | 3 if outcome.finished => Ok((args, outcome)),
-        0 | 3 => Err("rv-hashinv ended without its summary, so its findings are unknown; nothing was analysed. See its report in the case folder.".into()),
-        code => {
-            let tail: Vec<&str> = stderr_text.lines().rev().take(5).collect();
-            let tail: Vec<&str> = tail.into_iter().rev().collect();
-            Err(format!(
-                "rv-hashinv intake failed (exit code {code}); nothing was analysed. {}",
-                tail.join(" | ")
-            ))
-        }
+        code @ (0 | 3) => Err(format!(
+            "rv-hashinv ended without its summary (exit code {code}), so its findings are unknown; nothing was analysed. {tail}"
+        )),
+        code => Err(format!(
+            "rv-hashinv intake failed (exit code {code}); nothing was analysed. {tail}"
+        )),
     }
 }
 

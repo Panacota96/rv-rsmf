@@ -1150,6 +1150,9 @@ impl GuiState {
         // With the intake the case may not exist yet: rv-hashinv creates it and the core checks it afterwards.
         if self.out_locked() && !self.intake_active() {
             let dir = PathBuf::from(self.case_dir.trim());
+            if self.inputs.is_empty() && rv_rsmf_core::run::case_has_no_evidence(&dir) {
+                return Err(self.tr("case_without_evidence"));
+            }
             if case_id.is_none() && !dir.join("case.json").exists() {
                 return Err(self.tr("new_case_needs_id"));
             }
@@ -1751,6 +1754,8 @@ mod tests {
             let mut s = GuiState::default();
             s.set_ui_lang(lang);
             s.set_case_dir(&d.path().join("new-case").display().to_string());
+            assert_eq!(s.to_config().unwrap_err(), s.tr("case_without_evidence"));
+            s.add_input(d.path().join("message.txt"));
             assert_eq!(s.to_config().unwrap_err(), s.tr("new_case_needs_id"));
         }
     }
