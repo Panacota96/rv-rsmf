@@ -280,7 +280,8 @@ pub fn csv_field(s: &str) -> String {
 /// Whether a case run without evidence of its own has nothing to analyse: no case yet, or no registered evidence.
 /// A case that cannot be read is not empty: opening it names the problem.
 pub fn case_has_no_evidence(dir: &Path) -> bool {
-    !dir.join("case.json").exists() || Case::open(dir).is_ok_and(|c| c.items.is_empty())
+    std::fs::symlink_metadata(dir.join("case.json")).is_err()
+        || Case::open(dir).is_ok_and(|c| c.items.is_empty())
 }
 
 /// Refuses an output folder that is, or is inside, a folder given as evidence.
@@ -1403,6 +1404,23 @@ mod tests {
         std::fs::read_dir(case.join("runs/rv-rsmf"))
             .map(|d| d.count())
             .unwrap_or(0)
+    }
+
+    /// A link in the place of case.json is refused as a link: the file it leads to is not asked for.
+    #[test]
+    fn a_linked_case_file_is_not_an_empty_case() {
+        let d = tempfile::tempdir().unwrap();
+        let dir = d.path().join("case");
+        std::fs::create_dir_all(&dir).unwrap();
+        let nowhere = d.path().join("nowhere.json");
+        if !crate::casepath::tests::link_file(&nowhere, &dir.join("case.json")) {
+            return;
+        }
+        assert!(!case_has_no_evidence(&dir));
+        let c = case_cfg(&dir, CaseRole::Analysis, vec![]);
+        let e = run(&c, &mut |_| {}, &AtomicBool::new(false)).unwrap_err();
+        assert!(e.contains("link"), "{e}");
+        assert!(!nowhere.exists() && !dir.join("runs").exists());
     }
 
     #[test]

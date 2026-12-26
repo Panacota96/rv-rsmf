@@ -180,6 +180,10 @@ CHECKS:
     anchored one are listed as not provable. A timestamp counts only with --tsa-ca, because anyone
     can make one: without it the output says \"truncation not excluded\"; with neither record it says
     \"truncation not detectable without a timestamp or case record\";
+  - the review log: review.jsonl in the same folder, when there is one (rv-rsmf writes none):
+    its own chain, its link to this run's run_finished entry, every entry naming this run. The
+    output adds \"review.jsonl: N entries, chain intact\"; an edited one, or one copied from
+    another run, is a failure;
   - recorded outputs: every file the log says the run wrote (item reports, statistics,
     hashes.csv, environment.json, every .rsmf file, trace.csv, trace.json, conversions.json)
     is re-hashed with each algorithm recorded and compared; the latest entry for a file wins.
