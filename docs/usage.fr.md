@@ -104,6 +104,10 @@ exports. Pour les fichiers CSV, `--date-order` s'applique **toujours** quand il 
 correspondent pas deviennent « invalid date » dans `UNPARSED_LINES`) : donnez-le seulement pour le CSV qui en a besoin,
 ou mettez `date_order` dans la correspondance de ce CSV.
 
+Un chemin sur un partage réseau a été écrit par la personne qui a créé l'affaire : aucun outil ne l'ouvre de lui-même.
+`verify-case` le nomme et ne l'ouvre qu'avec `--allow-network-paths`. Une exécution qui prend ses éléments dans le
+registre s'arrête et indique lequel est concerné : ajoutez ce fichier, ou son dossier, aux entrées.
+
 ### 2.4 Choisir `--custodian`
 
 `--custodian "Ana Ruiz"` nomme le propriétaire de l'appareil. Il :
@@ -406,7 +410,7 @@ Sur l'exécution de l'échantillon (`examples/sample/run.sh`, avec horodatage) :
 ```text
 OK  132 entries, chain intact: …\audit.jsonl
     timestamp 2026-11-13T23:06:30Z by http://timestamp.digicert.com covers entry #129: TSA signature valid (…); chain not checked (…)
-    truncation: entries up to #129 are anchored by the RFC 3161 timestamp (timestamp-00129.json); 3 entries after it (…) cannot be proven complete
+    truncation not excluded: the timestamp's authority was not checked against a trusted list (use --tsa-ca)
     outputs: 333 verified of 334 recorded (md5, sha256), 1 skipped
     not re-hashed: logs/timestamp-00129.tsr (RFC 3161 token: checked by the timestamp verification)
 ```

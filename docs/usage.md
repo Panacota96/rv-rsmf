@@ -100,6 +100,10 @@ decides by itself (a number above 12), the file wins and your option is only rec
 applies when given (rows that do not fit become "invalid date" in `UNPARSED_LINES`): give it only for the CSV that
 needs it, or put `date_order` in that CSV's mapping instead.
 
+A path on a network share was written by whoever created the case, so no tool opens it by itself. `verify-case`
+names it and opens it only with `--allow-network-paths`. A run that takes its evidence from the registry stops and
+says which item it is: add that file, or its folder, to the inputs.
+
 ### 2.4 Choosing `--custodian`
 
 `--custodian "Ana Ruiz"` names the device owner. It:
@@ -396,7 +400,7 @@ On the sample run (`examples/sample/run.sh`, with a timestamp):
 ```text
 OK  132 entries, chain intact: …\audit.jsonl
     timestamp 2026-11-13T23:06:30Z by http://timestamp.digicert.com covers entry #129: TSA signature valid (…); chain not checked (…)
-    truncation: entries up to #129 are anchored by the RFC 3161 timestamp (timestamp-00129.json); 3 entries after it (…) cannot be proven complete
+    truncation not excluded: the timestamp's authority was not checked against a trusted list (use --tsa-ca)
     outputs: 333 verified of 334 recorded (md5, sha256), 1 skipped
     not re-hashed: logs/timestamp-00129.tsr (RFC 3161 token: checked by the timestamp verification)
 ```

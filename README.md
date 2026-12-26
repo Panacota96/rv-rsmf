@@ -165,6 +165,7 @@ them). Every file is described in [docs/reports.md](docs/reports.md).
 | [docs/usage-gui.md](docs/usage-gui.md) | Using the desktop app |
 | [docs/reports.md](docs/reports.md) | Every output file, the findings catalogue, JSON schemas, languages |
 | [docs/forensic-audit.md](docs/forensic-audit.md) | Audit trail, every recorded action, timestamps, evidence handling, ISO/IEC 27037 mapping |
+| [docs/contracts.md](docs/contracts.md) | The formats shared by all Rakvor tools: who writes each file, who reads it, rules for both |
 | [docs/case-folder.md](docs/case-folder.md) | Shared case folder: verifying each export against the rv-hashinv registry, one-step intake (`--intake hashinv`), `verify-case` |
 | [docs/installation.md](docs/installation.md) | Installing on Windows 10/11, verifying the release (SHA-256, provenance, Authenticode), offline use, building from source |
 | [docs/architecture.md](docs/architecture.md) | How the engine, parsers, RSMF writer, CLI and GUI fit together |

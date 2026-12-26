@@ -169,6 +169,7 @@ id de ejecución debajo). Cada archivo se describe en [docs/reports.md](docs/rep
 | [docs/usage-gui.es.md](docs/usage-gui.es.md) | Uso de la aplicación de escritorio |
 | [docs/reports.md](docs/reports.md) | Cada archivo de salida, el catálogo de hallazgos, los esquemas JSON, los idiomas (en inglés) |
 | [docs/forensic-audit.md](docs/forensic-audit.md) | Pista de auditoría, cada acción registrada, sellos de tiempo, manejo de la evidencia, correspondencia con ISO/IEC 27037 (en inglés) |
+| [docs/contracts.md](docs/contracts.md) | Los formatos que comparten todas las herramientas Rakvor: quién escribe cada archivo, quién lo lee y las reglas para ambos (en inglés) |
 | [docs/case-folder.md](docs/case-folder.md) | Carpeta de caso compartida: verificación de cada exportación contra el registro de rv-hashinv, recepción en un paso (`--intake hashinv`), `verify-case` (en inglés) |
 | [docs/installation.es.md](docs/installation.es.md) | Instalación en Windows 10/11, verificación de la versión (SHA-256, procedencia, Authenticode), uso sin red, compilación desde el código fuente |
 | [docs/architecture.md](docs/architecture.md) | Cómo encajan el motor, los lectores, el escritor RSMF, la CLI y la GUI (en inglés) |

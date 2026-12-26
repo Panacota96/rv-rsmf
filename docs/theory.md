@@ -886,7 +886,7 @@ External anchors, used automatically by `verify-log` ([verify.rs](../src/core/sr
 
 | Anchor found | Check | Result line |
 | --- | --- | --- |
-| `timestamp-<K>.json` | entry `#K` exists and its hash is the token's imprint; every `timestamp_obtained` entry still has its token file | `truncation: entries up to #K are anchored by the RFC 3161 timestamp (…)` |
+| `timestamp-<K>.json` | entry `#K` exists and its hash is the token's imprint; every `timestamp_obtained` entry still has its token file | with `--tsa-ca`: `truncation: entries up to #K are anchored by the RFC 3161 timestamp (…)` |
 | run in `<CASE>/runs/<tool>/<RUN-ID>/logs` | `run_finished` in the case log: entry `#M` = `audit_entries` exists with hash `audit_head`; only `timestamp_obtained` after it | `truncation: the final entry #M is anchored by the case log (run_finished)` |
 | neither | — | `truncation not detectable without a timestamp or case record` |
 
@@ -965,7 +965,7 @@ has an extended key usage that is critical and contains only `id-kp-timeStamping
 OpenSSL's `timestampsign` purpose). Any failure ("signature value does not verify") fails the
 log (exit 3).
 
-The **TSA certificate chain** is validated only by `verify-log --tsa-ca <CA bundle>` (PEM or DER): a path from the
+The **TSA certificate chain** is validated only with `--tsa-ca <CA bundle>` (`verify-log` and `verify-case`; PEM or DER): a path from the
 TSA certificate, through the certificates in the token, to one of the bundle's certificates, trying every candidate
 issuer and anchor (cross-signed intermediates, renewed anchors, self-issued key-rollover intermediates; at most 8
 deep, no loops) and accepting a path only if (an RFC 5280 subset, `trust::check_path`): every RSA signature verifies
