@@ -7,3 +7,4 @@
 *.pdf binary
 examples/sample/evidence/** binary
 tests/golden/*.zip binary
+tests/contracts/case/** binary

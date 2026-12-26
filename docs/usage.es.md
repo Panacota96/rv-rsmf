@@ -175,6 +175,10 @@ compara con el registro antes de la conversión; una discrepancia es un hallazgo
 igualmente. Con `--evidence` o sin `-i`, las decisiones que faltan se detectan durante la ejecución (`PARSER_FAILED`) y
 no antes: haga primero la vista previa. Detalles: [case-folder.md](case-folder.md) (en inglés).
 
+Una ruta en una carpeta compartida de red la escribió quien creó el caso, así que ninguna herramienta la abre por sí
+sola. `verify-case` la nombra y solo la abre con `--allow-network-paths`. Una ejecución que toma su evidencia del
+registro se detiene y dice de qué elemento se trata: agregue ese archivo, o su carpeta, a las entradas.
+
 ### 2.8 Validar
 
 ```powershell
@@ -406,7 +410,7 @@ Sobre la ejecución de la muestra (`examples/sample/run.sh`, con sello de tiempo
 ```text
 OK  132 entries, chain intact: …\audit.jsonl
     timestamp 2026-11-13T23:06:30Z by http://timestamp.digicert.com covers entry #129: TSA signature valid (…); chain not checked (…)
-    truncation: entries up to #129 are anchored by the RFC 3161 timestamp (timestamp-00129.json); 3 entries after it (…) cannot be proven complete
+    truncation not excluded: the timestamp's authority was not checked against a trusted list (use --tsa-ca)
     outputs: 333 verified of 334 recorded (md5, sha256), 1 skipped
     not re-hashed: logs/timestamp-00129.tsr (RFC 3161 token: checked by the timestamp verification)
 ```

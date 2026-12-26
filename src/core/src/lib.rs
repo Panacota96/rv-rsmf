@@ -12,6 +12,7 @@
 pub mod analyzer;
 pub mod audit;
 pub mod case;
+pub mod casepath;
 pub mod convert;
 pub mod datetime;
 pub mod env;
@@ -23,6 +24,7 @@ pub mod intake;
 pub mod model;
 pub mod outputs;
 pub mod report;
+pub mod review;
 pub mod rsmf;
 pub mod run;
 pub mod sources;

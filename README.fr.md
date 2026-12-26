@@ -170,6 +170,7 @@ anglais).
 | [docs/usage-gui.fr.md](docs/usage-gui.fr.md) | Utilisation de l'application de bureau |
 | [docs/reports.md](docs/reports.md) | Chaque fichier de sortie, le catalogue des constatations, les schémas JSON, les langues (en anglais) |
 | [docs/forensic-audit.md](docs/forensic-audit.md) | Piste d'audit, chaque action consignée, horodatages, manipulation des éléments, correspondance avec ISO/IEC 27037 (en anglais) |
+| [docs/contracts.md](docs/contracts.md) | Les formats communs à tous les outils Rakvor : qui écrit chaque fichier, qui le lit et les règles pour les deux (en anglais) |
 | [docs/case-folder.md](docs/case-folder.md) | Dossier d'affaire partagé : vérification de chaque export avec le registre de rv-hashinv, réception en une étape (`--intake hashinv`), `verify-case` (en anglais) |
 | [docs/installation.fr.md](docs/installation.fr.md) | Installation sous Windows 10/11, vérification de la version (SHA-256, provenance, Authenticode), usage hors ligne, compilation à partir des sources |
 | [docs/architecture.md](docs/architecture.md) | Comment s'assemblent le moteur, les lecteurs, l'écriture RSMF, la CLI et la GUI (en anglais) |

@@ -398,6 +398,8 @@ presencia de cada adjunto). `INVALID` (código de salida 3) va seguido de una l�
    OK  case CASE-2026-014: 8 case-log entries, 16 registered items, 3 runs verified: cases\CASE-2026-014
        outputs: 414 verified of 414 recorded by the runs' audit logs
        re-hashed 16 of 16 registered items: 16 match the registry
+       final case-log entry: #8 9f2c…
+       note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
    ```
 
 **Qué escribe:** nada. Los dos comandos solo leen.
@@ -407,7 +409,10 @@ reordenó, que cada token de sello de tiempo coincide, y que cada archivo `.rsmf
 `hashes.csv` y `environment.json` conservan el hash que registró el log. La línea `truncation` dice qué ancla el final
 del log: una ejecución sin sello de tiempo y fuera de una carpeta del caso no puede demostrar que no se quitó ninguna
 entrada de su final. `OK` de `verify-case` significa que el log del caso, el registro, el log de auditoría de cada
-ejecución (de cada herramienta Rakvor) y las salidas registradas de las ejecuciones están intactos. `BROKEN` (código
+ejecución (de cada herramienta Rakvor) y las salidas registradas de las ejecuciones están intactos. También es un problema una carpeta de ejecución que el log del caso no anuncia, o una ejecución terminada
+cuyo final falta allí. Los elementos registrados en una ruta de red se nombran, no se abren, salvo que añada
+`--allow-network-paths`: esa ruta la escribió quien creó el caso. Añada
+`--tsa-ca <archivo de CA>` para comprobar también quién emitió los sellos de tiempo; sin él, es una advertencia. `BROKEN` (código
 de salida 3) lista un problema por línea. El código de salida 1 significa que el log o el archivo `--tsa-ca` no se
 pueden leer, o que la carpeta no es una carpeta de caso (no tiene `case.json`). La revocación del certificado de la TSA
 nunca se comprueba.
@@ -434,7 +439,7 @@ nunca se comprueba.
    ```text
    OK  32 entries, chain intact: offline\logs\20261126T211626Z-5dc7c2\audit.jsonl
        timestamp 2026-11-26T21:16:34Z by http://timestamp.digicert.com covers entry #31: TSA signature valid (signer: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1,O=DigiCert\, Inc.,C=US); chain not checked (pass --tsa-ca <CA bundle> to validate it)
-       truncation: entries up to #31 are anchored by the RFC 3161 timestamp (timestamp-00031.json); 1 entry after it (timestamp_obtained) cannot be proven complete
+       truncation not excluded: the timestamp's authority was not checked against a trusted list (use --tsa-ca)
        outputs: 43 verified of 44 recorded (sha256), 1 skipped
        not re-hashed: logs/timestamp-00031.tsr (RFC 3161 token: checked by the timestamp verification)
    ```

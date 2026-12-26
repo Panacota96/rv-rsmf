@@ -386,6 +386,8 @@ file.
    OK  case CASE-2026-014: 8 case-log entries, 16 registered items, 3 runs verified: cases\CASE-2026-014
        outputs: 414 verified of 414 recorded by the runs' audit logs
        re-hashed 16 of 16 registered items: 16 match the registry
+       final case-log entry: #8 9f2c…
+       note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
    ```
 
 **What it writes:** nothing. Both commands only read.
@@ -395,7 +397,10 @@ re-ordered, that each timestamp token matches, and that each `.rsmf` file, trace
 `environment.json` still has the digest the log recorded. The `truncation` line says what anchors the end of the log:
 a run without a timestamp and outside a case folder cannot prove that no entry was removed from its end. `OK` from
 `verify-case` means that the case log, the registry, every run's audit log (of every Rakvor tool) and the runs'
-recorded outputs are intact. `BROKEN` (exit code 3) lists one problem per line. Exit code 1 means that the log or the
+recorded outputs are intact. A run folder that the case log does not announce, or a finished run whose end
+is missing there, is a problem too. Items registered on a network path are named, not opened, unless you add
+`--allow-network-paths`: whoever made the case wrote that path. Add
+`--tsa-ca <CA bundle>` to check who issued the timestamps too; without it, that is a warning. `BROKEN` (exit code 3) lists one problem per line. Exit code 1 means that the log or the
 `--tsa-ca` file cannot be read, or that the folder is not a case folder (no `case.json`). Revocation of the TSA
 certificate is never checked.
 
@@ -421,7 +426,7 @@ certificate is never checked.
    ```text
    OK  32 entries, chain intact: offline\logs\20261126T211626Z-5dc7c2\audit.jsonl
        timestamp 2026-11-26T21:16:34Z by http://timestamp.digicert.com covers entry #31: TSA signature valid (signer: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1,O=DigiCert\, Inc.,C=US); chain not checked (pass --tsa-ca <CA bundle> to validate it)
-       truncation: entries up to #31 are anchored by the RFC 3161 timestamp (timestamp-00031.json); 1 entry after it (timestamp_obtained) cannot be proven complete
+       truncation not excluded: the timestamp's authority was not checked against a trusted list (use --tsa-ca)
        outputs: 43 verified of 44 recorded (sha256), 1 skipped
        not re-hashed: logs/timestamp-00031.tsr (RFC 3161 token: checked by the timestamp verification)
    ```
