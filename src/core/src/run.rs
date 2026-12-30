@@ -711,7 +711,7 @@ fn pipeline(
     };
     log.record("conversion_started", None, json!({"options": cfg.convert.to_json(), "rsmf_dir": rsmf_dir.display().to_string(),
         "rsmf_version": crate::rsmf::RSMF_VERSION, "shortcode_table": crate::rsmf::shortcodes::TABLE_VERSION})).map_err(io)?;
-    let conversion = crate::convert::convert_items(
+    let (conversion, conversion_cancelled) = crate::convert::convert_items(
         &mut results,
         &cfg.convert,
         &cfg.algorithms,
@@ -724,6 +724,20 @@ fn pipeline(
     )?;
     log.record("conversion_finished", None, json!(conversion))
         .map_err(io)?;
+    // A run cancelled while hashing has already said so.
+    if conversion_cancelled && !cancelled {
+        cancelled = true;
+        log.record(
+            "run_cancelled",
+            None,
+            json!({"processed": results.len(), "of": total_items}),
+        )
+        .map_err(io)?;
+        sink(&Event::Cancelled {
+            done: results.len() as u64,
+            elapsed_ms: started.elapsed().as_millis() as u64,
+        });
+    }
 
     // Duplicates (cross-item finding).
     let primary = cfg.algorithms[0];
@@ -1359,7 +1373,53 @@ mod tests {
         assert!(s.cancelled);
         assert_eq!(s.items, 0);
         let log = std::fs::read_to_string(s.log_dir.join("audit.jsonl")).unwrap();
-        assert!(log.contains("\"run_cancelled\""));
+        assert_eq!(log.matches("\"run_cancelled\"").count(), 1);
+    }
+
+    #[test]
+    fn cancelling_between_slices_is_audited_and_closes_the_case_run() {
+        let tmp = tempfile::tempdir().unwrap();
+        let case = tmp.path().join("case");
+        let chat = tmp.path().join("chat.txt");
+        std::fs::write(
+            &chat,
+            "13/02/2024, 10:15 - Ana: Hola\n14/02/2024, 11:20 - Luis: Buenas\n",
+        )
+        .unwrap();
+        let mut cfg = case_cfg(&case, CaseRole::Intake, vec![chat]);
+        cfg.convert.parse.source = Some(crate::model::SourceKind::Whatsapp);
+        cfg.convert.parse.timezone = Some("Europe/Paris".parse().unwrap());
+        cfg.convert.parse.date_order = Some(crate::sources::DateOrder::Dmy);
+        let cancel = AtomicBool::new(false);
+        let mut notifications = 0;
+        let mut sink = |e: &Event| match e {
+            Event::RsmfWritten { .. } => cancel.store(true, Ordering::SeqCst),
+            Event::Cancelled { .. } => notifications += 1,
+            _ => {}
+        };
+        let s = run(&cfg, &mut sink, &cancel).unwrap();
+        assert_eq!(s.conversion.files, 1);
+        assert!(s.cancelled);
+        assert_eq!(notifications, 1);
+        let log = std::fs::read_to_string(s.log_dir.join("audit.jsonl")).unwrap();
+        let entries: Vec<Value> = log
+            .lines()
+            .map(|l| serde_json::from_str(l).unwrap())
+            .collect();
+        let count = entries
+            .iter()
+            .filter(|e| e["action"] == "run_cancelled")
+            .count();
+        assert_eq!(count, 1);
+        let finished = entries
+            .iter()
+            .find(|e| e["action"] == "run_finished")
+            .unwrap();
+        assert_eq!(finished["details"]["cancelled"], true);
+        assert_eq!(
+            case_log(&case).last().unwrap()["details"]["status"],
+            "cancelled"
+        );
     }
 
     fn sample_copy(dir: &Path) -> PathBuf {

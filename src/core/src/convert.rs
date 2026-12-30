@@ -216,7 +216,7 @@ pub struct ConversionTotals {
 }
 
 /// Runs the conversion stage over the hashed items. Findings and conversion details are attached to
-/// `results`; every output file is hashed and logged.
+/// `results`; every output file is hashed and logged. Returns totals and whether cancellation cut conversion short.
 #[allow(clippy::too_many_arguments)]
 pub fn convert_items(
     results: &mut [ItemResult],
@@ -228,9 +228,10 @@ pub fn convert_items(
     log: &mut AuditLog,
     sink: &mut dyn FnMut(&Event),
     cancel: &AtomicBool,
-) -> Result<ConversionTotals, String> {
+) -> Result<(ConversionTotals, bool), String> {
     let io = |e: std::io::Error| format!("audit log write failed: {e}");
     let mut totals = ConversionTotals::default();
+    let mut cancelled = false;
     let readable: Vec<PathBuf> = results
         .iter()
         .filter(|r| r.error.is_none())
@@ -250,6 +251,7 @@ pub fn convert_items(
     let mut manifest_rows: Vec<Value> = vec![];
     for (n, ex) in exports.iter().enumerate() {
         if cancel.load(Ordering::Relaxed) {
+            cancelled = true;
             break;
         }
         totals.exports += 1;
@@ -377,6 +379,7 @@ pub fn convert_items(
         let mut unsupported: BTreeSet<String> = BTreeSet::new();
         for s in &slices {
             if cancel.load(Ordering::Relaxed) {
+                cancelled = true;
                 break;
             }
             let (ws, bytes): (WrittenSlice, Vec<u8>) =
@@ -546,5 +549,5 @@ pub fn convert_items(
         let (_, d) = report::write_hashed(rsmf_dir, name, &data, algorithms)?;
         log.record("trace_written", Some(name), d).map_err(io)?;
     }
-    Ok(totals)
+    Ok((totals, cancelled))
 }
