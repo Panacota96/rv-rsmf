@@ -361,6 +361,7 @@
     "drop_ignored_running": "Se ignoró lo que soltó porque hay una ejecución en curso.",
     "preview_entries_skipped": "Enlaces y archivos especiales omitidos ({count}): esta vista previa no los incluye.",
     "cancelling": "Cancelando: se termina el archivo actual y se escriben informes parciales…",
+    "closing": "Cerrando: la ventana se cierra cuando el registro de auditoría esté completo…",
     "files": "archivos",
     "elapsed": "Tiempo transcurrido",
     "remaining": "Tiempo restante (estimado)",

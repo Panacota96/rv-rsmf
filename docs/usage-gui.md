@@ -44,7 +44,7 @@ flowchart TD
 | **Chat export** (in section 1) | How the exports are read, as in `rv-rsmf preview` and `convert`: *Source* (detected, or forced), *Device time zone* (required for WhatsApp and CSV), *Date order* (required when every date can be read both ways), *Custodian*, *CSV profile* and *CSV mapping file* (shown for CSV inputs) and *Platform name*. **Preview** reads the exports with these settings without writing anything; a setting the preview says is needed is framed in amber and marked *required*. |
 | **4. Trust** | *Custody form* (Colombia / France), *Trusted timestamp*: *Request it (sends only a hash to the server below)*, on by default; *TSA address* can be edited, and *Signing certificate (.p12/.pfx)* with *Browse…* to pick your `.p12`/`.pfx`, and its password (kept in memory only, never logged), so every PDF is signed. |
 | **Interface language** | Top-right selector: English, Español, Français. Changes every label immediately; independent of the report language. |
-| **Start review / Cancel** | Start is enabled once evidence is added. During a run the settings are locked and the button becomes *Cancel*. |
+| **Start review / Cancel** | Start is enabled once evidence is added. During a run the settings are locked and the button becomes *Cancel*. Closing the window during a run also cancels it: the window stays until the partial reports and the audit log are complete (a pending timestamp request can take up to 15 seconds, and a file on a storage device that does not answer, longer). If the run itself fails or the case log cannot be completed, the error is shown and you close the window again. If cancellation stops the rv-hashinv intake, the rv-hashinv run is left unfinished (its audit log has no `run_finished`), and rv-rsmf shows the error before its own audit log starts. |
 | **Progress** | Bar by bytes processed, `files done / total`, elapsed time (always moving) and estimated time remaining. The file being read is shown below. |
 | **Result** | Counts by severity, each high- and medium-severity finding with its file, the timestamp state and the log folder. Errors and high or medium findings of the RV HashInv intake are listed above them, also when the run itself fails: open the hash report. **Open report** (statistics page in your language) and **Open log folder**. |
 
@@ -72,7 +72,8 @@ Your choices are part of the evidence record. Before the run starts, the GUI wri
 | Change language / subfolders | `ui_language_changed`, `ui_recursive_changed` |
 | Opened by RV Hub with `--case-dir` | `ui_case_dir_from_launcher`, `ui_case_dir_changed` (or `ui_launch_argument_ignored`) |
 | Press Start | `ui_start_clicked` (final settings) |
-| Press Cancel | `item_cancelled`, `run_cancelled` |
+| Press Cancel | `item_cancelled` if interrupted mid-file, `run_cancelled` if hashing or conversion was interrupted, then `run_finished` on successful completion of the reports and log |
+| Close the window during a run | `item_cancelled` if interrupted mid-file, `run_cancelled` if hashing or conversion was interrupted, then `run_finished` on successful completion of the reports and log |
 
 Errors during the run appear under **Warnings** and in the log as `item_error`.
 Validation messages shown *before* a run (e.g. "Add at least one file or folder") are not logged, because no run — and

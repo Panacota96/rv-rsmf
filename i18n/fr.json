@@ -361,6 +361,7 @@
     "drop_ignored_running": "Dépôt ignoré : une exécution est en cours.",
     "preview_entries_skipped": "Liens et fichiers spéciaux ignorés ({count}) : cet aperçu ne les inclut pas.",
     "cancelling": "Annulation : fin du fichier en cours, puis écriture des rapports partiels…",
+    "closing": "Fermeture : la fenêtre se ferme quand le journal d'audit est complet…",
     "files": "fichiers",
     "elapsed": "Temps écoulé",
     "remaining": "Temps restant (estimation)",
