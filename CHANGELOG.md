@@ -5,6 +5,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Entries are generated from
 [Conventional Commits](https://www.conventionalcommits.org/) by release-please and reviewed by a human.
 
+## [0.6.0](https://github.com/Panacota96/rv-rsmf/compare/v0.5.0...v0.6.0) (2026-12-30)
+
+
+### Features
+
+* **gui:** name serious findings and mark outdated results ([#45](https://github.com/Panacota96/rv-rsmf/issues/45)) ([5917dcd](https://github.com/Panacota96/rv-rsmf/commit/5917dcdd7f7dd9fa7a9f8834c3144759382ffa6a))
+
+
+### Bug Fixes
+
+* check a case the same way in every tool ([#47](https://github.com/Panacota96/rv-rsmf/issues/47)) ([b7e2883](https://github.com/Panacota96/rv-rsmf/commit/b7e2883fe1da62375266eedab634349f616d1575))
+* **gui:** end the audit log when the window closes during a run ([#56](https://github.com/Panacota96/rv-rsmf/issues/56)) ([0a4b2a4](https://github.com/Panacota96/rv-rsmf/commit/0a4b2a461e47609e89f8f1c9382fb32aee1507b2))
+* keep the review log and registered paths on the named folder ([#54](https://github.com/Panacota96/rv-rsmf/issues/54)) ([43d609f](https://github.com/Panacota96/rv-rsmf/commit/43d609f6e6dc11b214696f1bf34d0673bccdd9d2))
+
 ## [0.5.0](https://github.com/Panacota96/rv-rsmf/compare/v0.4.4...v0.5.0) (2026-12-23)
 
 
