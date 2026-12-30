@@ -33,6 +33,26 @@ flowchart TB
     MD --> RS
 ```
 
+## Developer walkthrough
+
+[Core API](../src/core/src/lib.rs) · [Reading run records](theory.md#how-to-interpret-a-run-record)
+
+**Which day does 01/02/2026 describe?**
+
+Both day-first and month-first conventions fit that value and 03/04/2026. A time zone only locates a chosen local time on the global clock. It cannot select the calendar convention.
+
+Read [B6 Time: local time to UTC, and the date order](theory.md#b6-time-local-time-to-utc-and-the-date-order) and inspect [csvmap.rs](../src/core/src/sources/csvmap.rs).
+Before running the test, predict which result the caller should surface and which conclusion would
+require more evidence. From the repository root, after [setting up the build](development.md), run
+
+```sh
+cargo test --locked -p rv-rsmf-core --lib date_order_is_inferred_or_required
+```
+
+Expect one matching test to pass. A run with zero matching tests leaves this example unchecked.
+
+The CSV reader returns `NeedsDateOrder` until the ambiguity is resolved. Record the chosen order with the conversion so another examiner can reproduce it.
+
 ## Modules
 
 | Module | Responsibility |
